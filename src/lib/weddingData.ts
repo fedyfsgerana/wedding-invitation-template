@@ -7,7 +7,13 @@ export const weddingData: WeddingData = {
         initials: "P&W",
         timezoneLabel: "WIB",
         music: "/audio/music.mp3",
+        musicStartSeconds: 0,
         coverImage: "/images/cover.jpg",
+        heroImage: "/images/cover.jpg",
+        coverGreeting: "Kepada Yth. Bapak/Ibu/Saudara/i",
+        coverButtonLabel: "Buka Undangan",
+        heroCaption: "Dengan memohon rahmat dan ridha Tuhan Yang Maha Esa, kami bermaksud mengundang Anda ke acara pernikahan kami.",
+        heroLocation: "Nama Gedung, Kota",
     },
     couple: {
         order: "groom-first",
@@ -42,19 +48,12 @@ export const weddingData: WeddingData = {
             photo: "/images/story-1.jpg",
         },
         {
-            title: "Mulai Dekat",
-            date: "2022",
-            story: "Ceritakan singkat momen saat kalian mulai dekat.",
-            photo: "/images/story-2.jpg",
-        },
-        {
             title: "Lamaran",
             date: "Januari 2027",
             story: "Ceritakan singkat momen lamaran.",
-            photo: "/images/story-3.jpg",
+            photo: "/images/story-2.jpg",
         },
         {
-            title: "Menuju Halal",
             date: "12 Juni 2027",
             story: "Hari yang kami nantikan untuk mengikat janji suci.",
         },
@@ -75,7 +74,6 @@ export const weddingData: WeddingData = {
             id: "resepsi",
             title: "Resepsi",
             start: "2027-06-12T11:00:00+07:00",
-            end: "2027-06-12T14:00:00+07:00",
             venue: "Nama Gedung Resepsi",
             address: "Alamat lengkap lokasi resepsi",
             mapsUrl: "https://maps.google.com/?q=Monas+Jakarta",
@@ -86,13 +84,16 @@ export const weddingData: WeddingData = {
     agenda: [
         { time: "08.00", title: "Akad Nikah", description: "Ijab kabul bersama keluarga inti" },
         { time: "11.00", title: "Penyambutan Tamu" },
-        { time: "11.30", title: "Prosesi Adat", description: "Rangkaian adat kedua keluarga" },
         { time: "12.00", title: "Ramah Tamah dan Foto Bersama" },
     ],
-    gallery: Array.from({ length: 6 }, (_, index) => ({
-        src: `/images/gallery-${index + 1}.jpg`,
-        alt: `Foto pasangan ${index + 1}`,
-    })),
+    gallery: [
+        { src: "/images/gallery-1.jpg", alt: "Foto pasangan 1" },
+        { src: "/images/gallery-2.jpg", alt: "Foto pasangan 2" },
+        { src: "/images/gallery-3.jpg", alt: "Foto pasangan 3" },
+        { src: "/images/gallery-4.jpg", alt: "Foto pasangan 4" },
+        { src: "/images/gallery-5.jpg", alt: "Foto pasangan 5" },
+        { src: "/images/gallery-6.jpg", alt: "Foto pasangan 6" },
+    ],
     gift: {
         accounts: [
             { bank: "BCA", number: "1234567890", holder: "Nama Mempelai Pria" },

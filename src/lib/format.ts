@@ -6,6 +6,8 @@ const timeZones: Record<string, string> = {
     WIT: "Asia/Jayapura",
 };
 
+const defaultEventDurationMs = 2 * 60 * 60 * 1000;
+
 export function getTimeZone(label: string) {
     return timeZones[label] ?? "Asia/Jakarta";
 }
@@ -40,19 +42,26 @@ export function formatTime(iso: string, timezoneLabel: string) {
     }).format(new Date(iso));
 }
 
-export function formatTimeRange(start: string, end: string, timezoneLabel: string) {
-    return `${formatTime(start, timezoneLabel)} – ${formatTime(end, timezoneLabel)} ${timezoneLabel}`;
+export function formatTimeRange(start: string, end: string | undefined, timezoneLabel: string) {
+    const startTime = formatTime(start, timezoneLabel);
+    if (!end) return `${startTime} ${timezoneLabel} – Selesai`;
+    return `${startTime} – ${formatTime(end, timezoneLabel)} ${timezoneLabel}`;
 }
 
 function toCalendarStamp(iso: string) {
     return new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
 
+function resolveEventEnd(event: WeddingEvent) {
+    if (event.end) return event.end;
+    return new Date(new Date(event.start).getTime() + defaultEventDurationMs).toISOString();
+}
+
 export function googleCalendarUrl(event: WeddingEvent, coupleTitle: string) {
     const params = new URLSearchParams({
         action: "TEMPLATE",
         text: `${event.title} ${coupleTitle}`,
-        dates: `${toCalendarStamp(event.start)}/${toCalendarStamp(event.end)}`,
+        dates: `${toCalendarStamp(event.start)}/${toCalendarStamp(resolveEventEnd(event))}`,
         details: `${event.title} ${coupleTitle}`,
         location: `${event.venue}, ${event.address}`,
     });

@@ -37,15 +37,14 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
                 </h1>
                 <Ornament className="mt-2 w-40 text-ornament" />
                 {firstEvent && (
-                    <p className="mt-3 font-serif text-lg tracking-[0.25em] text-highlight tabular-nums">
+                    <p className="mt-3 font-serif text-lg tracking-[0.25em] text-highlight lining-nums tabular-nums">
                         {formatShortDate(firstEvent.start, site.timezoneLabel)}
                     </p>
                 )}
 
                 <div className="mt-8 w-full border-y border-border py-5">
-                    <p className="text-xs text-muted">Kepada Yth. Bapak/Ibu/Saudara/i</p>
+                    <p className="text-xs tracking-[0.15em] text-muted">{site.coverGreeting}</p>
                     <p className="mt-2 font-serif text-2xl font-medium">{guestName ?? "Tamu Undangan"}</p>
-                    <p className="mt-1 text-[11px] text-muted">di tempat</p>
                 </div>
 
                 <button
@@ -54,7 +53,7 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
                     className="mt-8 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-[11px] font-medium tracking-[0.2em] text-accent-foreground uppercase shadow-lg shadow-black/10 transition hover:opacity-90"
                 >
                     <MailOpen className="size-4" aria-hidden="true" />
-                    Buka Undangan
+                    {site.coverButtonLabel}
                 </button>
                 <p className="mt-4 text-[11px] text-muted">Mohon maaf bila ada kesalahan penulisan nama dan gelar</p>
             </div>

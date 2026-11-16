@@ -18,7 +18,7 @@ export type WeddingEvent = {
     id: string;
     title: string;
     start: string;
-    end: string;
+    end?: string;
     venue: string;
     address: string;
     mapsUrl: string;
@@ -33,7 +33,7 @@ export type AgendaItem = {
 };
 
 export type LoveStoryItem = {
-    title: string;
+    title?: string;
     date: string;
     story: string;
     photo?: string;
@@ -69,13 +69,19 @@ export type SiteMeta = {
     initials: string;
     timezoneLabel: string;
     music: string;
+    musicStartSeconds?: number;
     coverImage: string;
+    heroImage?: string;
+    coverGreeting: string;
+    coverButtonLabel: string;
+    heroCaption?: string;
+    heroLocation?: string;
 };
 
 export type WeddingData = {
     site: SiteMeta;
     couple: Couple;
-    quote: Quote;
+    quote?: Quote;
     loveStory: LoveStoryItem[];
     events: WeddingEvent[];
     agenda: AgendaItem[];

@@ -16,18 +16,29 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     const [isPlaying, setIsPlaying] = useState(false);
 
     useEffect(() => {
-        const audio = new Audio(weddingData.site.music);
+        const { music, musicStartSeconds = 0 } = weddingData.site;
+        const audio = new Audio(music);
         audio.loop = true;
         audio.preload = "auto";
+
         const handlePlay = () => setIsPlaying(true);
         const handlePause = () => setIsPlaying(false);
+        const applyStartTime = () => {
+            if (musicStartSeconds > 0 && audio.currentTime < musicStartSeconds) {
+                audio.currentTime = musicStartSeconds;
+            }
+        };
+
         audio.addEventListener("play", handlePlay);
         audio.addEventListener("pause", handlePause);
+        audio.addEventListener("loadedmetadata", applyStartTime, { once: true });
         audioRef.current = audio;
+
         return () => {
             audio.pause();
             audio.removeEventListener("play", handlePlay);
             audio.removeEventListener("pause", handlePause);
+            audio.removeEventListener("loadedmetadata", applyStartTime);
             audioRef.current = null;
         };
     }, []);

@@ -4,6 +4,7 @@ import { weddingData } from "@/lib/weddingData";
 
 export function QuoteSection() {
     const { quote } = weddingData;
+    if (!quote) return null;
 
     return (
         <section id="kutipan" className="px-6 py-20 sm:py-28">
