@@ -32,6 +32,13 @@ export type AgendaItem = {
     description?: string;
 };
 
+export type LoveStoryItem = {
+    title: string;
+    date: string;
+    story: string;
+    photo?: string;
+};
+
 export type GalleryImage = {
     src: string;
     alt: string;
@@ -69,6 +76,7 @@ export type WeddingData = {
     site: SiteMeta;
     couple: Couple;
     quote: Quote;
+    loveStory: LoveStoryItem[];
     events: WeddingEvent[];
     agenda: AgendaItem[];
     gallery: GalleryImage[];

@@ -34,6 +34,31 @@ export const weddingData: WeddingData = {
         text: "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.",
         source: "QS. Ar-Rum: 21",
     },
+    loveStory: [
+        {
+            title: "Pertama Bertemu",
+            date: "2021",
+            story: "Ceritakan singkat bagaimana kalian pertama kali bertemu.",
+            photo: "/images/story-1.jpg",
+        },
+        {
+            title: "Mulai Dekat",
+            date: "2022",
+            story: "Ceritakan singkat momen saat kalian mulai dekat.",
+            photo: "/images/story-2.jpg",
+        },
+        {
+            title: "Lamaran",
+            date: "Januari 2027",
+            story: "Ceritakan singkat momen lamaran.",
+            photo: "/images/story-3.jpg",
+        },
+        {
+            title: "Menuju Halal",
+            date: "12 Juni 2027",
+            story: "Hari yang kami nantikan untuk mengikat janji suci.",
+        },
+    ],
     events: [
         {
             id: "akad",
