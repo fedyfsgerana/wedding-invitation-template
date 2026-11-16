@@ -3,25 +3,31 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f7f7f5;
-  --foreground: #1a1a1a;
-  --muted: #6b6b6b;
+  --background: #faf8f4;
+  --foreground: #2f2d2a;
+  --muted: #7a736a;
   --surface: #ffffff;
-  --border: #e4e4e1;
-  --accent: #1a1a1a;
-  --accent-soft: #eeeeec;
-  --accent-foreground: #fafafa;
+  --sand: #efeae2;
+  --border: #ddd5c9;
+  --ornament: #a89c8c;
+  --highlight: #8a7663;
+  --accent: #3b3936;
+  --accent-soft: #efeae2;
+  --accent-foreground: #faf8f4;
 }
 
 .dark {
-  --background: #111111;
-  --foreground: #ededed;
-  --muted: #9a9a9a;
-  --surface: #1a1a1a;
-  --border: #2c2c2c;
-  --accent: #ededed;
-  --accent-soft: #1f1f1f;
-  --accent-foreground: #111111;
+  --background: #1f1e1c;
+  --foreground: #ede8e0;
+  --muted: #a8a095;
+  --surface: #2a2825;
+  --sand: #262421;
+  --border: #3a3733;
+  --ornament: #7d7468;
+  --highlight: #c2b3a1;
+  --accent: #e8e2d8;
+  --accent-soft: #2a2825;
+  --accent-foreground: #1f1e1c;
 }
 
 @theme inline {
@@ -29,13 +35,16 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-surface: var(--surface);
+  --color-sand: var(--sand);
   --color-border: var(--border);
+  --color-ornament: var(--ornament);
+  --color-highlight: var(--highlight);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-instrument);
-  --font-script: var(--font-instrument);
+  --font-sans: var(--font-jost);
+  --font-serif: var(--font-cormorant);
+  --font-script: var(--font-pinyon);
 }
 
 html {
@@ -45,7 +54,6 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-feature-settings: "ss01", "cv11";
   transition:
     background-color 0.3s ease,
     color 0.3s ease;

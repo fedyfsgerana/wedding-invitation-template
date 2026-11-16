@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getOrderedCouple } from "@/lib/couple";
-import { formatShortDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { weddingData } from "@/lib/weddingData";
 
 export const alt = `Undangan pernikahan ${weddingData.site.title}`;
@@ -8,17 +8,19 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const colors = {
-    background: "#111111",
-    foreground: "#f7f7f5",
-    muted: "#9a9a9a",
-    line: "#3a3a3a",
+    background: "#faf8f4",
+    sand: "#efeae2",
+    foreground: "#2f2d2a",
+    muted: "#7a736a",
+    ornament: "#a89c8c",
+    highlight: "#8a7663",
 };
 
 export default function OpengraphImage() {
     const { couple, events, site } = weddingData;
     const [first, second] = getOrderedCouple(couple);
     const firstEvent = events[0];
-    const dateLabel = firstEvent ? formatShortDate(firstEvent.start, site.timezoneLabel) : "";
+    const dateLabel = firstEvent ? formatDate(firstEvent.start, site.timezoneLabel) : "";
 
     return new ImageResponse(
         (
@@ -27,36 +29,44 @@ export default function OpengraphImage() {
                     width: "100%",
                     height: "100%",
                     display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    padding: 72,
-                    background: colors.background,
-                    color: colors.foreground,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    background: colors.sand,
                     fontFamily: "serif",
                 }}
             >
                 <div
                     style={{
+                        width: 1110,
+                        height: 540,
                         display: "flex",
-                        justifyContent: "space-between",
-                        fontFamily: "sans-serif",
-                        fontSize: 22,
-                        letterSpacing: 8,
-                        textTransform: "uppercase",
-                        color: colors.muted,
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        background: colors.background,
+                        border: `2px solid ${colors.ornament}`,
+                        outline: `1px solid ${colors.ornament}`,
+                        outlineOffset: -14,
+                        color: colors.foreground,
                     }}
                 >
-                    <span>The Wedding of</span>
-                    <span>{dateLabel}</span>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", fontSize: 140, lineHeight: 1 }}>
-                    <span>{first.nickname}</span>
-                    <span style={{ display: "flex", alignItems: "center", gap: 32 }}>
-                        <span style={{ fontStyle: "italic", color: colors.muted }}>&amp;</span>
+                    <div style={{ display: "flex", fontSize: 24, letterSpacing: 10, textTransform: "uppercase", color: colors.muted }}>
+                        The Wedding of
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 28, fontSize: 104, fontStyle: "italic" }}>
+                        <span>{first.nickname}</span>
+                        <span style={{ color: colors.highlight }}>&amp;</span>
                         <span>{second.nickname}</span>
-                    </span>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 32 }}>
+                        <div style={{ display: "flex", width: 90, height: 1, background: colors.ornament }} />
+                        <div style={{ display: "flex", width: 10, height: 10, transform: "rotate(45deg)", background: colors.highlight }} />
+                        <div style={{ display: "flex", width: 90, height: 1, background: colors.ornament }} />
+                    </div>
+                    <div style={{ display: "flex", marginTop: 28, fontSize: 32, letterSpacing: 4, color: colors.highlight }}>
+                        {dateLabel}
+                    </div>
                 </div>
-                <div style={{ display: "flex", height: 1, background: colors.line }} />
             </div>
         ),
         size,

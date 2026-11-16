@@ -1,13 +1,14 @@
 "use client";
 
+import { CalendarDays, Gift, Heart, Images, MessageCircleHeart } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const navItems = [
-    { id: "mempelai", label: "Mempelai" },
-    { id: "acara", label: "Acara" },
-    { id: "galeri", label: "Galeri" },
-    { id: "ucapan", label: "RSVP" },
-    { id: "amplop", label: "Amplop" },
+    { id: "mempelai", label: "Mempelai", icon: Heart },
+    { id: "acara", label: "Acara", icon: CalendarDays },
+    { id: "galeri", label: "Galeri", icon: Images },
+    { id: "ucapan", label: "Ucapan", icon: MessageCircleHeart },
+    { id: "amplop", label: "Amplop", icon: Gift },
 ];
 
 export function Navbar() {
@@ -31,20 +32,21 @@ export function Navbar() {
     return (
         <nav
             aria-label="Navigasi undangan"
-            className="fixed inset-x-0 bottom-5 z-40 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full border border-border bg-background/80 p-1 shadow-lg shadow-black/5 backdrop-blur-md"
+            className="fixed inset-x-0 bottom-4 z-40 mx-auto w-fit rounded-full border border-border bg-surface/90 px-1.5 py-1.5 shadow-lg shadow-black/5 backdrop-blur-md"
         >
-            <ul className="flex items-center">
-                {navItems.map(({ id, label }) => {
+            <ul className="flex items-center gap-0.5">
+                {navItems.map(({ id, label, icon: Icon }) => {
                     const active = activeId === id;
                     return (
                         <li key={id}>
                             <a
                                 href={`#${id}`}
                                 aria-current={active ? "true" : undefined}
-                                className={`block rounded-full px-3 py-2 text-[10px] font-semibold tracking-[0.18em] uppercase transition-colors sm:px-4 ${active ? "bg-foreground text-background" : "text-muted hover:text-foreground"
+                                className={`flex flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] font-medium transition-colors ${active ? "bg-sand text-accent" : "text-muted hover:text-accent"
                                     }`}
                             >
-                                {label}
+                                <Icon className={`size-4 ${active ? "text-highlight" : ""}`} aria-hidden="true" />
+                                <span>{label}</span>
                             </a>
                         </li>
                     );
