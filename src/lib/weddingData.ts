@@ -1,107 +1,116 @@
 import type { WeddingData } from "@/types";
 
+const galleryCount = 12;
+
+const villaKukuAmeh = {
+    venue: "Villa Kuku Ameh Kubang Bungkuak",
+    address: "Kec. Situjuah Limo Nagari",
+    mapsUrl: "https://maps.app.goo.gl/HJY2LLgDYFqazZXT7",
+    wazeUrl:
+        "https://waze.com/ul?q=Villa%20Kuku%20Ameh%2C%20Situjuah%20Batua%2C%20Situjuah%20Limo%20Nagari%2C%20Lima%20Puluh%20Kota&navigate=yes",
+    mapEmbedUrl:
+        "https://maps.google.com/maps?q=Villa+Kuku+Ameh,+Situjuah+Batua,+Kec.+Situjuah+Limo+Nagari,+Kabupaten+Lima+Puluh+Kota,+Sumatera+Barat&z=15&output=embed",
+};
+
+const kediamanMempelaiPria = {
+    venue: "Kediaman Mempelai Pria",
+    address: "Tampung Kodok, Balai Panjang, Lareh Sago Halaban",
+    mapsUrl: "https://maps.app.goo.gl/X7hioB18sjSmjRJo6",
+    wazeUrl: "https://waze.com/ul?ll=-0.2435497,100.7419426&navigate=yes",
+    mapEmbedUrl: "https://maps.google.com/maps?q=-0.2435497,100.7419426&z=15&output=embed",
+};
+
 export const weddingData: WeddingData = {
     site: {
-        title: "Pria & Wanita Wedding",
-        description: "Dengan penuh rasa syukur, kami mengundang Anda untuk menjadi saksi momen bahagia kami.",
-        initials: "P&W",
+        title: "Putra & Nova Wedding",
+        description:
+            "Dengan mengucapkan rasa syukur dan memohon ridho Allah SWT, kami bermaksud mengundang ke acara pernikahan kami.",
+        initials: "P&N",
         timezoneLabel: "WIB",
-        music: "/audio/music.mp3",
+        music: "/audio/tentang-dia.mp3",
         musicStartSeconds: 0,
         coverImage: "/images/cover.jpg",
-        heroImage: "/images/cover.jpg",
-        coverGreeting: "Kepada Yth. Bapak/Ibu/Saudara/i",
-        coverButtonLabel: "Buka Undangan",
-        heroCaption: "Dengan memohon rahmat dan ridha Tuhan Yang Maha Esa, kami bermaksud mengundang Anda ke acara pernikahan kami.",
-        heroLocation: "Nama Gedung, Kota",
+        heroImage: "/images/hero.jpg",
+        coverGreeting: "Dear",
+        coverButtonLabel: "Open Invitation",
+        heroCaption:
+            "Dengan mengucapkan rasa syukur dan memohon ridho Allah SWT, kami bermaksud mengundang ke acara pernikahan kami.",
+        heroLocation: "Villa Kuku Ameh Kubang Bungkuak, Kec. Situjuah Limo Nagari",
     },
     couple: {
         order: "groom-first",
         groom: {
-            nickname: "Pria",
-            fullName: "Nama Lengkap Mempelai Pria",
-            childOrder: "Putra pertama dari",
-            father: "Bapak Nama Ayah",
-            mother: "Ibu Nama Ibu",
-            instagram: "username_pria",
+            nickname: "Putra",
+            fullName: "Asep Putra Fahlevi, S.E.",
+            childOrder: "Putra kedua dari",
+            father: "Alm. Bapak Rauzen",
+            mother: "Ibu Yurtati",
+            instagram: "asepputrafahlevi",
             photo: "/images/groom.jpg",
         },
         bride: {
-            nickname: "Wanita",
-            fullName: "Nama Lengkap Mempelai Wanita",
-            childOrder: "Putri kedua dari",
-            father: "Bapak Nama Ayah",
-            mother: "Ibu Nama Ibu",
-            instagram: "username_wanita",
+            nickname: "Nova",
+            fullName: "Nova Oktavia, A.Md. Farm.",
+            childOrder: "Putri keempat dari",
+            father: "Bapak Erdizal",
+            mother: "Ibu Yundrawati, S.Pd.SD",
+            instagram: "nova.octt",
             photo: "/images/bride.jpg",
         },
     },
-    quote: {
-        text: "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.",
-        source: "QS. Ar-Rum: 21",
-    },
     loveStory: [
         {
-            title: "Pertama Bertemu",
-            date: "2021",
-            story: "Ceritakan singkat bagaimana kalian pertama kali bertemu.",
-            photo: "/images/story-1.jpg",
+            date: "Agustus 2025",
+            story: "Kami adalah dua orang asing yang belum pernah saling bertemu.",
         },
         {
-            title: "Lamaran",
-            date: "Januari 2027",
-            story: "Ceritakan singkat momen lamaran.",
-            photo: "/images/story-2.jpg",
+            title: "Pertemuan Pertama",
+            date: "Oktober 2025",
+            story:
+                "Sebuah pertemuan yang mengubah doa menjadi nyata. Untuk pertama kalinya, kami saling bertatap muka dan semakin yakin bahwa ada kisah indah yang sedang Allah tuliskan untuk kami.",
         },
         {
-            date: "12 Juni 2027",
-            story: "Hari yang kami nantikan untuk mengikat janji suci.",
+            title: "Pertemuan Kedua",
+            date: "Maret 2026",
+            story:
+                "Dengan penuh keyakinan, disaksikan keluarga tercinta, kami memutuskan untuk mengikat komitmen melalui sebuah lamaran dan saling menyematkan cincin sebagai tanda kesungguhan untuk melangkah menuju masa depan bersama. Meski jarak kembali memisahkan, hati kami telah memilih tujuan yang sama.",
+        },
+        {
+            title: "Pertemuan Ketiga",
+            date: "Desember 2026",
+            story:
+                "Menjadi akhir dari penantian dan awal dari perjalanan baru. Pada pertemuan ketiga ini, Allah menyempurnakan perjalanan kami dalam ikatan suci pernikahan. Bukan lagi dua insan yang dipisahkan jarak, melainkan dua hati yang kini dipersatukan untuk berjalan bersama.",
         },
     ],
     events: [
         {
             id: "akad",
             title: "Akad Nikah",
-            start: "2027-06-12T08:00:00+07:00",
-            end: "2027-06-12T10:00:00+07:00",
-            venue: "Nama Masjid atau Gedung",
-            address: "Alamat lengkap lokasi akad",
-            mapsUrl: "https://maps.google.com/?q=Monas+Jakarta",
-            wazeUrl: "https://waze.com/ul?q=Monas%20Jakarta",
-            mapEmbedUrl: "https://maps.google.com/maps?q=Monas+Jakarta&output=embed",
+            start: "2026-12-10T09:00:00+07:00",
+            ...villaKukuAmeh,
         },
         {
             id: "resepsi",
             title: "Resepsi",
-            start: "2027-06-12T11:00:00+07:00",
-            venue: "Nama Gedung Resepsi",
-            address: "Alamat lengkap lokasi resepsi",
-            mapsUrl: "https://maps.google.com/?q=Monas+Jakarta",
-            wazeUrl: "https://waze.com/ul?q=Monas%20Jakarta",
-            mapEmbedUrl: "https://maps.google.com/maps?q=Monas+Jakarta&output=embed",
+            start: "2026-12-10T11:00:00+07:00",
+            ...villaKukuAmeh,
+        },
+        {
+            id: "resepsi-2",
+            title: "Resepsi (2)",
+            start: "2026-12-13T11:00:00+07:00",
+            ...kediamanMempelaiPria,
         },
     ],
-    agenda: [
-        { time: "08.00", title: "Akad Nikah", description: "Ijab kabul bersama keluarga inti" },
-        { time: "11.00", title: "Penyambutan Tamu" },
-        { time: "12.00", title: "Ramah Tamah dan Foto Bersama" },
-    ],
-    gallery: [
-        { src: "/images/gallery-1.jpg", alt: "Foto pasangan 1" },
-        { src: "/images/gallery-2.jpg", alt: "Foto pasangan 2" },
-        { src: "/images/gallery-3.jpg", alt: "Foto pasangan 3" },
-        { src: "/images/gallery-4.jpg", alt: "Foto pasangan 4" },
-        { src: "/images/gallery-5.jpg", alt: "Foto pasangan 5" },
-        { src: "/images/gallery-6.jpg", alt: "Foto pasangan 6" },
-    ],
+    agenda: [],
+    gallery: Array.from({ length: galleryCount }, (_, index) => ({
+        src: `/images/gallery-${index + 1}.jpg`,
+        alt: `Foto Putra dan Nova ${index + 1}`,
+    })),
     gift: {
         accounts: [
-            { bank: "BCA", number: "1234567890", holder: "Nama Mempelai Pria" },
-            { bank: "Mandiri", number: "0987654321", holder: "Nama Mempelai Wanita" },
+            { bank: "BSI", number: "7231804627", holder: "Nova Oktavia" },
+            { bank: "Mandiri", number: "1110022597328", holder: "Asep Putra Fahlevi" },
         ],
-        shippingAddress: {
-            recipient: "Nama Penerima",
-            address: "Alamat pengiriman kado",
-        },
     },
 };

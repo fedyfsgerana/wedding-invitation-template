@@ -7,7 +7,7 @@ import { useToast } from "@/components/providers/ToastProvider";
 import { Select } from "@/components/ui/Select";
 import { copyText } from "@/lib/clipboard";
 import { guestLink } from "@/lib/format";
-import { MAX_GUEST_NAME_LENGTH, MAX_GUEST_QUOTA } from "@/lib/limits";
+import { DEFAULT_GUEST_QUOTA, MAX_GUEST_NAME_LENGTH, MAX_GUEST_QUOTA } from "@/lib/limits";
 import { whatsappShareUrl } from "@/lib/shareMessage";
 import type { Guest } from "@/types";
 import { useAdminApi } from "./adminApi";
@@ -36,7 +36,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     const confirm = useConfirm();
     const api = useAdminApi();
     const [name, setName] = useState("");
-    const [quota, setQuota] = useState(1);
+    const [quota, setQuota] = useState(DEFAULT_GUEST_QUOTA);
     const [adding, setAdding] = useState(false);
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState<Filter>("semua");
@@ -83,7 +83,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
         }
         setGuests((current) => [...current, result.data]);
         setName("");
-        setQuota(1);
+        setQuota(DEFAULT_GUEST_QUOTA);
         toast.success(`${result.data.name} berhasil ditambahkan`);
     }
 
@@ -184,6 +184,9 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                         {adding ? "Menyimpan..." : "Tambah"}
                     </button>
                 </div>
+                <p className="mt-2 text-[11px] text-muted">
+                    Kuota adalah jumlah orang maksimal yang bisa dikonfirmasi lewat satu link, 1 sampai {MAX_GUEST_QUOTA} orang.
+                </p>
             </form>
 
             <div className="grid gap-3 sm:grid-cols-[1fr_13rem]">
