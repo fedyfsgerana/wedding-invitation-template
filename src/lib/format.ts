@@ -59,7 +59,11 @@ export function googleCalendarUrl(event: WeddingEvent, coupleTitle: string) {
     return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
+function getSiteOrigin() {
+    if (typeof window !== "undefined") return window.location.origin;
+    return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+}
+
 export function guestLink(slug: string) {
-    const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
-    return `${baseUrl}/?to=${encodeURIComponent(slug)}`;
+    return `${getSiteOrigin()}/?to=${encodeURIComponent(slug)}`;
 }
