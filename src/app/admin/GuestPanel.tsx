@@ -8,6 +8,7 @@ import { copyText } from "@/lib/clipboard";
 import { guestLink } from "@/lib/format";
 import { MAX_GUEST_NAME_LENGTH, MAX_GUEST_QUOTA } from "@/lib/limits";
 import type { Guest } from "@/types";
+import { useAdminApi } from "./adminApi";
 import {
     badgeClasses,
     cardClass,
@@ -28,6 +29,7 @@ type GuestPanelProps = {
 export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     const toast = useToast();
     const confirm = useConfirm();
+    const api = useAdminApi();
     const [name, setName] = useState("");
     const [quota, setQuota] = useState(1);
     const [adding, setAdding] = useState(false);
@@ -47,26 +49,16 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     async function handleAdd(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         setAdding(true);
-        try {
-            const response = await fetch("/api/admin/guests", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, quota }),
-            });
-            const data = await response.json();
-            if (!response.ok) {
-                toast.error(data.error ?? "Gagal menambah tamu");
-                return;
-            }
-            setGuests((current) => [...current, data.guest]);
-            setName("");
-            setQuota(1);
-            toast.success(`${data.guest.name} berhasil ditambahkan`);
-        } catch {
-            toast.error("Koneksi bermasalah. Silakan coba lagi.");
-        } finally {
-            setAdding(false);
+        const result = await api.addGuest(name, quota);
+        setAdding(false);
+        if (!result.ok) {
+            toast.error(result.error);
+            return;
         }
+        setGuests((current) => [...current, result.data]);
+        setName("");
+        setQuota(1);
+        toast.success(`${result.data.name} berhasil ditambahkan`);
     }
 
     async function handleCopy(guest: Guest) {
@@ -82,23 +74,14 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
 
     async function handleToggleSent(guest: Guest) {
         setBusyId(guest.id);
-        try {
-            const response = await fetch(`/api/admin/guests/${guest.id}`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ sent: !guest.sent }),
-            });
-            if (!response.ok) {
-                toast.error("Gagal memperbarui status kirim");
-                return;
-            }
-            setGuests((current) => current.map((item) => (item.id === guest.id ? { ...item, sent: !guest.sent } : item)));
-            toast.success(guest.sent ? `${guest.name} ditandai belum dikirim` : `${guest.name} ditandai terkirim`);
-        } catch {
-            toast.error("Koneksi bermasalah. Silakan coba lagi.");
-        } finally {
-            setBusyId(null);
+        const result = await api.setGuestSent(guest.id, !guest.sent);
+        setBusyId(null);
+        if (!result.ok) {
+            toast.error(result.error);
+            return;
         }
+        setGuests((current) => current.map((item) => (item.id === guest.id ? { ...item, sent: !guest.sent } : item)));
+        toast.success(guest.sent ? `${guest.name} ditandai belum dikirim` : `${guest.name} ditandai terkirim`);
     }
 
     async function handleDelete(guest: Guest) {
@@ -109,19 +92,14 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
         });
         if (!confirmed) return;
         setBusyId(guest.id);
-        try {
-            const response = await fetch(`/api/admin/guests/${guest.id}`, { method: "DELETE" });
-            if (!response.ok) {
-                toast.error("Gagal menghapus tamu");
-                return;
-            }
-            setGuests((current) => current.filter((item) => item.id !== guest.id));
-            toast.success(`${guest.name} berhasil dihapus`);
-        } catch {
-            toast.error("Koneksi bermasalah. Silakan coba lagi.");
-        } finally {
-            setBusyId(null);
+        const result = await api.deleteGuest(guest.id);
+        setBusyId(null);
+        if (!result.ok) {
+            toast.error(result.error);
+            return;
         }
+        setGuests((current) => current.filter((item) => item.id !== guest.id));
+        toast.success(`${guest.name} berhasil dihapus`);
     }
 
     return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, RefreshCw } from "lucide-react";
+import { Eye, LogOut, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -9,16 +9,12 @@ import { Ornament } from "@/components/ui/Ornament";
 import { getCoupleTitle } from "@/lib/couple";
 import { weddingData } from "@/lib/weddingData";
 import type { Guest, Wish } from "@/types";
+import { useAdminApi, type AdminData, type ApiResult } from "./adminApi";
 import { GuestPanel } from "./GuestPanel";
 import { cardClass, ghostButtonClass, labelClass } from "./ui";
 import { WishPanel } from "./WishPanel";
 
 type Tab = "tamu" | "ucapan";
-
-type AdminData = {
-    guests: Guest[];
-    wishes: Wish[];
-};
 
 const tabs: { id: Tab; label: string }[] = [
     { id: "tamu", label: "Daftar Tamu" },
@@ -27,18 +23,11 @@ const tabs: { id: Tab; label: string }[] = [
 
 const loadErrorMessage = "Gagal memuat data. Periksa koneksi ke Google Sheets.";
 
-async function fetchAdminData(): Promise<AdminData | "unauthorized"> {
-    const [guestResponse, wishResponse] = await Promise.all([fetch("/api/admin/guests"), fetch("/api/admin/wishes")]);
-    if (guestResponse.status === 401 || wishResponse.status === 401) return "unauthorized";
-    if (!guestResponse.ok || !wishResponse.ok) throw new Error("Gagal memuat");
-    const [guestData, wishData] = await Promise.all([guestResponse.json(), wishResponse.json()]);
-    return { guests: guestData.guests, wishes: wishData.wishes };
-}
-
 export function AdminDashboard() {
     const router = useRouter();
     const toast = useToast();
     const confirm = useConfirm();
+    const api = useAdminApi();
     const [guests, setGuests] = useState<Guest[]>([]);
     const [wishes, setWishes] = useState<Wish[]>([]);
     const [loading, setLoading] = useState(true);
@@ -46,30 +35,31 @@ export function AdminDashboard() {
     const [activeTab, setActiveTab] = useState<Tab>("tamu");
 
     const applyResult = useCallback(
-        (result: AdminData | "unauthorized") => {
-            if (result === "unauthorized") {
+        (result: ApiResult<AdminData>) => {
+            if (result.ok) {
+                setGuests(result.data.guests);
+                setWishes(result.data.wishes);
+                setLoadFailed(false);
+                return true;
+            }
+            if (result.status === 401) {
                 toast.info("Sesi berakhir. Silakan masuk kembali.");
                 router.refresh();
                 return false;
             }
-            setGuests(result.guests);
-            setWishes(result.wishes);
-            setLoadFailed(false);
-            return true;
+            setLoadFailed(true);
+            toast.error(loadErrorMessage);
+            return false;
         },
         [router, toast],
     );
 
     useEffect(() => {
         let active = true;
-        fetchAdminData()
+        api
+            .load()
             .then((result) => {
                 if (active) applyResult(result);
-            })
-            .catch(() => {
-                if (!active) return;
-                setLoadFailed(true);
-                toast.error(loadErrorMessage);
             })
             .finally(() => {
                 if (active) setLoading(false);
@@ -77,35 +67,36 @@ export function AdminDashboard() {
         return () => {
             active = false;
         };
-    }, [applyResult, toast]);
+    }, [api, applyResult]);
 
     function handleRefresh() {
         setLoading(true);
-        fetchAdminData()
+        api
+            .load()
             .then((result) => {
                 if (applyResult(result)) toast.success("Data berhasil dimuat ulang");
-            })
-            .catch(() => {
-                setLoadFailed(true);
-                toast.error(loadErrorMessage);
             })
             .finally(() => setLoading(false));
     }
 
     async function handleLogout() {
+        if (api.preview) {
+            toast.info("Mode pratinjau tidak memakai login");
+            return;
+        }
         const confirmed = await confirm({
             title: "Keluar dari admin?",
             message: "Anda perlu memasukkan password lagi untuk masuk kembali.",
             confirmLabel: "Keluar",
         });
         if (!confirmed) return;
-        try {
-            await fetch("/api/admin/session", { method: "DELETE" });
-            toast.success("Berhasil keluar");
-            router.refresh();
-        } catch {
-            toast.error("Gagal keluar. Silakan coba lagi.");
+        const result = await api.logout();
+        if (!result.ok) {
+            toast.error(result.error);
+            return;
         }
+        toast.success("Berhasil keluar");
+        router.refresh();
     }
 
     const sentCount = guests.filter((guest) => guest.sent).length;
@@ -126,6 +117,13 @@ export function AdminDashboard() {
 
     return (
         <div className="mx-auto max-w-3xl space-y-8">
+            {api.preview && (
+                <div className="flex items-center justify-center gap-2 rounded-full border border-highlight/40 bg-surface px-4 py-2 text-xs text-highlight shadow-sm">
+                    <Eye className="size-4" aria-hidden="true" />
+                    Mode pratinjau · data contoh, perubahan tidak disimpan
+                </div>
+            )}
+
             <header className="text-center">
                 <p className="font-script text-4xl text-highlight">Dashboard</p>
                 <h1 className="mt-1 font-serif text-3xl font-medium tracking-[0.12em] uppercase">Admin Undangan</h1>

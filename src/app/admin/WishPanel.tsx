@@ -5,6 +5,7 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import type { Attendance, Wish } from "@/types";
+import { useAdminApi } from "./adminApi";
 import { badgeClasses, cardClass, dangerButtonClass } from "./ui";
 
 type WishPanelProps = {
@@ -29,6 +30,7 @@ const timeFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", ti
 export function WishPanel({ wishes, setWishes }: WishPanelProps) {
     const toast = useToast();
     const confirm = useConfirm();
+    const api = useAdminApi();
     const [busyId, setBusyId] = useState<string | null>(null);
 
     async function handleDelete(wish: Wish) {
@@ -39,19 +41,14 @@ export function WishPanel({ wishes, setWishes }: WishPanelProps) {
         });
         if (!confirmed) return;
         setBusyId(wish.id);
-        try {
-            const response = await fetch(`/api/admin/wishes/${wish.id}`, { method: "DELETE" });
-            if (!response.ok) {
-                toast.error("Gagal menghapus ucapan");
-                return;
-            }
-            setWishes((current) => current.filter((item) => item.id !== wish.id));
-            toast.success(`Ucapan dari ${wish.name} berhasil dihapus`);
-        } catch {
-            toast.error("Koneksi bermasalah. Silakan coba lagi.");
-        } finally {
-            setBusyId(null);
+        const result = await api.deleteWish(wish.id);
+        setBusyId(null);
+        if (!result.ok) {
+            toast.error(result.error);
+            return;
         }
+        setWishes((current) => current.filter((item) => item.id !== wish.id));
+        toast.success(`Ucapan dari ${wish.name} berhasil dihapus`);
     }
 
     return (

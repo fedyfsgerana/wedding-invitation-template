@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-function getAdminSlugs() {
-    return (process.env.ADMIN_ROUTE_SLUG ?? "")
+const publicPaths = new Set(["/", "/opengraph-image"]);
+const internalPrefixes = ["/admin"];
+const notFoundPath = "/halaman-tidak-ditemukan";
+
+function parseSlugs(value: string | undefined) {
+    return (value ?? "")
         .split(",")
         .map((slug) => slug.trim().replace(/^\/+|\/+$/g, ""))
         .filter(Boolean);
@@ -15,16 +19,25 @@ function rewriteTo(request: NextRequest, pathname: string) {
 
 export function proxy(request: NextRequest) {
     const path = request.nextUrl.pathname.replace(/\/+$/, "") || "/";
+    const slug = path.slice(1);
 
-    if (path === "/admin" || path.startsWith("/admin/")) {
-        return rewriteTo(request, "/halaman-tidak-ditemukan");
+    if (internalPrefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}-`))) {
+        return rewriteTo(request, notFoundPath);
     }
 
-    if (getAdminSlugs().includes(path.slice(1))) {
+    if (parseSlugs(process.env.ADMIN_ROUTE_SLUG).includes(slug)) {
         return rewriteTo(request, "/admin");
     }
 
-    return NextResponse.next();
+    if (parseSlugs(process.env.ADMIN_PREVIEW_SLUG).includes(slug)) {
+        return rewriteTo(request, "/admin-preview");
+    }
+
+    if (publicPaths.has(path)) {
+        return NextResponse.next();
+    }
+
+    return rewriteTo(request, notFoundPath);
 }
 
 export const config = {
