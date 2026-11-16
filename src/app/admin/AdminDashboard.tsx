@@ -3,10 +3,12 @@
 import { LogOut, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { Ornament } from "@/components/ui/Ornament";
+import { getCoupleTitle } from "@/lib/couple";
 import { weddingData } from "@/lib/weddingData";
 import type { Guest, Wish } from "@/types";
 import { GuestPanel } from "./GuestPanel";
-import { cardClass, ghostButtonClass } from "./ui";
+import { cardClass, ghostButtonClass, labelClass } from "./ui";
 import { WishPanel } from "./WishPanel";
 
 type Tab = "tamu" | "ucapan";
@@ -90,22 +92,22 @@ export function AdminDashboard() {
     const unsureCount = wishes.filter((wish) => wish.attendance === "ragu").length;
 
     const stats = [
-        { label: "Total tamu", value: guests.length },
-        { label: "Link terkirim", value: sentCount },
-        { label: "Belum dikirim", value: guests.length - sentCount },
-        { label: "Hadir", value: `${attendingPeople} orang` },
-        { label: "Tidak hadir", value: notAttendingCount },
-        { label: "Masih ragu", value: unsureCount },
+        { label: "Total tamu", value: guests.length, unit: "undangan" },
+        { label: "Link terkirim", value: sentCount, unit: "undangan" },
+        { label: "Belum dikirim", value: guests.length - sentCount, unit: "undangan" },
+        { label: "Hadir", value: attendingPeople, unit: "orang" },
+        { label: "Tidak hadir", value: notAttendingCount, unit: "tamu" },
+        { label: "Masih ragu", value: unsureCount, unit: "tamu" },
     ];
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6">
-            <header className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="font-serif text-3xl font-semibold">Admin Undangan</h1>
-                    <p className="text-sm text-muted">{weddingData.site.title}</p>
-                </div>
-                <div className="flex gap-2">
+        <div className="mx-auto max-w-3xl space-y-8">
+            <header className="text-center">
+                <p className="font-script text-4xl text-highlight">Dashboard</p>
+                <h1 className="mt-1 font-serif text-3xl font-medium tracking-[0.12em] uppercase">Admin Undangan</h1>
+                <Ornament className="mx-auto mt-3 w-36 text-ornament" />
+                <p className="mt-3 text-sm text-muted">{getCoupleTitle(weddingData.couple)}</p>
+                <div className="mt-5 flex justify-center gap-2">
                     <button type="button" onClick={handleRefresh} disabled={loading} className={ghostButtonClass}>
                         <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
                         Muat ulang
@@ -118,7 +120,7 @@ export function AdminDashboard() {
             </header>
 
             {error && (
-                <p role="alert" className="rounded-2xl bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+                <p role="alert" className="rounded-xl bg-surface px-4 py-3 text-center text-sm shadow-sm">
                     {error}
                 </p>
             )}
@@ -126,13 +128,18 @@ export function AdminDashboard() {
             <section aria-label="Statistik" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {stats.map((stat) => (
                     <div key={stat.label} className={cardClass}>
-                        <p className="text-xs text-muted">{stat.label}</p>
-                        <p className="mt-1 font-serif text-2xl font-semibold tabular-nums">{loading ? "–" : stat.value}</p>
+                        <p className={labelClass}>{stat.label}</p>
+                        <p className="mt-2 flex items-baseline gap-1.5">
+                            <span className="font-serif text-4xl leading-none font-medium text-highlight lining-nums tabular-nums">
+                                {loading ? "–" : stat.value}
+                            </span>
+                            <span className="text-xs text-muted">{stat.unit}</span>
+                        </p>
                     </div>
                 ))}
             </section>
 
-            <div role="tablist" aria-label="Kelola data" className="flex gap-2 rounded-full border border-border bg-surface p-1">
+            <div role="tablist" aria-label="Kelola data" className="flex gap-1 rounded-full bg-surface p-1 shadow-sm">
                 {tabs.map((tab) => {
                     const selected = activeTab === tab.id;
                     return (
@@ -142,7 +149,7 @@ export function AdminDashboard() {
                             role="tab"
                             aria-selected={selected}
                             onClick={() => setActiveTab(tab.id)}
-                            className={`flex-1 rounded-full px-4 py-2 text-sm font-semibold transition ${selected ? "bg-accent text-accent-foreground" : "text-muted hover:text-accent"
+                            className={`flex-1 rounded-full px-4 py-2.5 text-[11px] font-medium tracking-[0.15em] uppercase transition ${selected ? "bg-accent text-accent-foreground" : "text-muted hover:text-highlight"
                                 }`}
                         >
                             {tab.label}

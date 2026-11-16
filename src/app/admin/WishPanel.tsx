@@ -3,7 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { Attendance, Wish } from "@/types";
-import { badgeClasses, cardClass, ghostButtonClass } from "./ui";
+import { badgeClasses, cardClass, dangerButtonClass, feedbackClass } from "./ui";
 
 type WishPanelProps = {
     wishes: Wish[];
@@ -12,14 +12,14 @@ type WishPanelProps = {
 
 const attendanceLabels: Record<Attendance, string> = {
     hadir: "Hadir",
-    tidak_hadir: "Tidak Hadir",
-    ragu: "Masih Ragu",
+    tidak_hadir: "Tidak hadir",
+    ragu: "Masih ragu",
 };
 
 const attendanceBadges: Record<Attendance, string> = {
-    hadir: badgeClasses.success,
-    tidak_hadir: badgeClasses.danger,
-    ragu: badgeClasses.warning,
+    hadir: badgeClasses.strong,
+    tidak_hadir: badgeClasses.outline,
+    ragu: badgeClasses.soft,
 };
 
 const timeFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" });
@@ -47,30 +47,42 @@ export function WishPanel({ wishes, setWishes }: WishPanelProps) {
     }
 
     return (
-        <div className="space-y-3">
+        <div className="space-y-4">
             {feedback && (
-                <p className="text-sm text-muted" role="status">
+                <p className={feedbackClass} role="status">
                     {feedback}
                 </p>
             )}
-            <p className="text-xs text-muted">{wishes.length} ucapan</p>
+            <p className="text-xs text-muted">{wishes.length} ucapan masuk</p>
             <ul className="space-y-3">
                 {wishes.length === 0 ? (
                     <li className={`${cardClass} text-center text-sm text-muted`}>Belum ada ucapan.</li>
                 ) : (
                     wishes.map((wish) => (
                         <li key={wish.id} className={cardClass}>
-                            <div className="flex flex-wrap items-center gap-2">
-                                <p className="font-semibold">{wish.name}</p>
-                                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${attendanceBadges[wish.attendance]}`}>
-                                    {attendanceLabels[wish.attendance]}
+                            <div className="flex gap-3">
+                                <span
+                                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sand font-serif text-lg font-medium text-highlight"
+                                    aria-hidden="true"
+                                >
+                                    {wish.name.charAt(0).toUpperCase()}
                                 </span>
-                                {wish.attendance !== "tidak_hadir" && (
-                                    <span className="text-xs text-muted">{wish.guestCount} orang</span>
-                                )}
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <p className="font-medium">{wish.name}</p>
+                                        <span
+                                            className={`rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.08em] uppercase ${attendanceBadges[wish.attendance]}`}
+                                        >
+                                            {attendanceLabels[wish.attendance]}
+                                        </span>
+                                        {wish.attendance !== "tidak_hadir" && (
+                                            <span className="text-xs text-muted">{wish.guestCount} orang</span>
+                                        )}
+                                    </div>
+                                    <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-muted">{wish.message}</p>
+                                </div>
                             </div>
-                            <p className="mt-2 text-sm leading-relaxed whitespace-pre-line">{wish.message}</p>
-                            <div className="mt-3 flex items-center justify-between gap-2">
+                            <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/70 pt-4">
                                 <p className="text-[11px] text-muted">
                                     {wish.timestamp ? timeFormatter.format(new Date(wish.timestamp)) : ""}
                                 </p>
@@ -78,7 +90,7 @@ export function WishPanel({ wishes, setWishes }: WishPanelProps) {
                                     type="button"
                                     disabled={busyId === wish.id}
                                     onClick={() => handleDelete(wish)}
-                                    className={`${ghostButtonClass} hover:border-rose-500 hover:text-rose-600`}
+                                    className={dangerButtonClass}
                                 >
                                     <Trash2 className="size-3.5" aria-hidden="true" />
                                     Hapus
