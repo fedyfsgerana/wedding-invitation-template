@@ -6,7 +6,7 @@ import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import type { Attendance, Wish } from "@/types";
 import { useAdminApi } from "./adminApi";
-import { badgeClasses, cardClass, dangerButtonClass } from "./ui";
+import { avatarClass, badgeBaseClass, badgeClasses, dangerButtonClass } from "./ui";
 
 type WishPanelProps = {
     wishes: Wish[];
@@ -51,55 +51,46 @@ export function WishPanel({ wishes, setWishes }: WishPanelProps) {
         toast.success(`Ucapan dari ${wish.name} berhasil dihapus`);
     }
 
+    if (wishes.length === 0) {
+        return (
+            <p className="rounded-2xl border border-dashed border-border py-10 text-center text-sm text-muted">
+                Belum ada ucapan.
+            </p>
+        );
+    }
+
     return (
-        <div className="space-y-4">
-            <p className="text-xs text-muted">{wishes.length} ucapan masuk</p>
-            <ul className="space-y-3">
-                {wishes.length === 0 ? (
-                    <li className={`${cardClass} text-center text-sm text-muted`}>Belum ada ucapan.</li>
-                ) : (
-                    wishes.map((wish) => (
-                        <li key={wish.id} className={cardClass}>
-                            <div className="flex gap-3">
-                                <span
-                                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sand font-serif text-lg font-medium text-highlight"
-                                    aria-hidden="true"
-                                >
-                                    {wish.name.charAt(0).toUpperCase()}
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <p className="font-medium">{wish.name}</p>
-                                        <span
-                                            className={`rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.08em] uppercase ${attendanceBadges[wish.attendance]}`}
-                                        >
-                                            {attendanceLabels[wish.attendance]}
-                                        </span>
-                                        {wish.attendance !== "tidak_hadir" && (
-                                            <span className="text-xs text-muted">{wish.guestCount} orang</span>
-                                        )}
-                                    </div>
-                                    <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-muted">{wish.message}</p>
-                                </div>
-                            </div>
-                            <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/70 pt-4">
-                                <p className="text-[11px] text-muted">
-                                    {wish.timestamp ? timeFormatter.format(new Date(wish.timestamp)) : ""}
-                                </p>
-                                <button
-                                    type="button"
-                                    disabled={busyId === wish.id}
-                                    onClick={() => handleDelete(wish)}
-                                    className={dangerButtonClass}
-                                >
-                                    <Trash2 className="size-3.5" aria-hidden="true" />
-                                    Hapus
-                                </button>
-                            </div>
-                        </li>
-                    ))
-                )}
-            </ul>
-        </div>
+        <ul className="divide-y divide-border/70 border-y border-border/70">
+            {wishes.map((wish) => (
+                <li key={wish.id} className="flex gap-3 py-4">
+                    <span className={avatarClass} aria-hidden="true">
+                        {wish.name.charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-medium">{wish.name}</p>
+                            <span className={`${badgeBaseClass} ${attendanceBadges[wish.attendance]}`}>
+                                {attendanceLabels[wish.attendance]}
+                            </span>
+                            {wish.attendance !== "tidak_hadir" && <span className="text-xs text-muted">{wish.guestCount} orang</span>}
+                        </div>
+                        <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line text-muted">{wish.message}</p>
+                        <p className="mt-1.5 text-[11px] text-muted/80">
+                            {wish.timestamp ? timeFormatter.format(new Date(wish.timestamp)) : ""}
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        disabled={busyId === wish.id}
+                        onClick={() => handleDelete(wish)}
+                        aria-label={`Hapus ucapan dari ${wish.name}`}
+                        className={`${dangerButtonClass} self-start`}
+                    >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                        <span className="hidden sm:inline">Hapus</span>
+                    </button>
+                </li>
+            ))}
+        </ul>
     );
 }

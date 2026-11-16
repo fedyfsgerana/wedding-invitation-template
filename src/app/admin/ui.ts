@@ -12,10 +12,15 @@ export const ghostButtonClass =
 export const dangerButtonClass =
     "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[11px] font-medium tracking-[0.08em] text-muted uppercase transition hover:border-foreground hover:text-foreground disabled:opacity-50";
 
-export const cardClass = "rounded-3xl border border-border/70 bg-surface p-5 shadow-sm sm:p-6";
+export const panelClass = "rounded-3xl bg-surface shadow-sm";
+
+export const avatarClass =
+    "flex size-10 shrink-0 items-center justify-center rounded-full bg-sand font-serif text-lg font-medium text-highlight";
 
 export const badgeClasses = {
     strong: "bg-accent text-accent-foreground",
     soft: "bg-sand text-highlight",
     outline: "border border-border text-muted",
 };
+
+export const badgeBaseClass = "rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.08em] uppercase";

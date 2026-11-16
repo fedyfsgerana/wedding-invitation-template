@@ -21,10 +21,10 @@ type ToastApi = {
 const toastDuration = 3500;
 const maxVisibleToasts = 3;
 
-const toneStyles: Record<ToastTone, { bar: string; icon: typeof CircleCheck; iconClass: string }> = {
-    success: { bar: "bg-highlight", icon: CircleCheck, iconClass: "text-highlight" },
-    error: { bar: "bg-foreground/70", icon: CircleAlert, iconClass: "text-foreground" },
-    info: { bar: "bg-ornament", icon: Info, iconClass: "text-muted" },
+const toneStyles: Record<ToastTone, { icon: typeof CircleCheck; iconClass: string }> = {
+    success: { icon: CircleCheck, iconClass: "text-highlight" },
+    error: { icon: CircleAlert, iconClass: "text-foreground" },
+    info: { icon: Info, iconClass: "text-muted" },
 };
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -65,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             >
                 <AnimatePresence initial={false}>
                     {toasts.map((toast) => {
-                        const { bar, icon: Icon, iconClass } = toneStyles[toast.tone];
+                        const { icon: Icon, iconClass } = toneStyles[toast.tone];
                         return (
                             <motion.div
                                 key={toast.id}
@@ -75,9 +75,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: -12, scale: 0.97 }}
                                 transition={{ duration: 0.25 }}
-                                className="pointer-events-auto flex w-full max-w-sm items-center gap-3 overflow-hidden rounded-2xl border border-border bg-surface py-3 pr-3 pl-0 shadow-lg shadow-black/10"
+                                className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-border bg-surface py-3 pr-3 pl-4 shadow-lg shadow-black/10"
                             >
-                                <span className={`h-8 w-1 shrink-0 rounded-r-full ${bar}`} aria-hidden="true" />
                                 <Icon className={`size-5 shrink-0 ${iconClass}`} aria-hidden="true" />
                                 <p className="flex-1 text-sm leading-snug">{toast.message}</p>
                                 <button

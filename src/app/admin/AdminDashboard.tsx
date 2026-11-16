@@ -1,27 +1,24 @@
 "use client";
 
-import { Eye, LogOut, RefreshCw } from "lucide-react";
+import { LogOut, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { Ornament } from "@/components/ui/Ornament";
 import { getCoupleTitle } from "@/lib/couple";
+import { ADMIN_IDLE_MINUTES } from "@/lib/limits";
 import { weddingData } from "@/lib/weddingData";
 import type { Guest, Wish } from "@/types";
 import { useAdminApi, type AdminData, type ApiResult } from "./adminApi";
 import { GuestPanel } from "./GuestPanel";
-import { cardClass, ghostButtonClass, labelClass } from "./ui";
+import { ghostButtonClass, labelClass, panelClass } from "./ui";
 import { WishPanel } from "./WishPanel";
 
 type Tab = "tamu" | "ucapan";
 
-const tabs: { id: Tab; label: string }[] = [
-    { id: "tamu", label: "Daftar Tamu" },
-    { id: "ucapan", label: "Ucapan" },
-];
-
 const loadErrorMessage = "Gagal memuat data. Periksa koneksi ke Google Sheets.";
+const idleLimitMs = ADMIN_IDLE_MINUTES * 60 * 1000;
+const activityEvents = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
 
 export function AdminDashboard() {
     const router = useRouter();
@@ -69,6 +66,49 @@ export function AdminDashboard() {
         };
     }, [api, applyResult]);
 
+    useEffect(() => {
+        let lastActivity = Date.now();
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let expired = false;
+
+        const expire = async () => {
+            if (expired) return;
+            expired = true;
+            await api.logout();
+            toast.info(`Anda otomatis keluar karena tidak ada aktivitas selama ${ADMIN_IDLE_MINUTES} menit`);
+            router.refresh();
+        };
+
+        const schedule = () => {
+            clearTimeout(timer);
+            timer = setTimeout(expire, Math.max(0, idleLimitMs - (Date.now() - lastActivity)));
+        };
+
+        const handleActivity = () => {
+            lastActivity = Date.now();
+            schedule();
+        };
+
+        const handleVisibility = () => {
+            if (document.visibilityState !== "visible") return;
+            if (Date.now() - lastActivity >= idleLimitMs) {
+                void expire();
+                return;
+            }
+            schedule();
+        };
+
+        activityEvents.forEach((name) => window.addEventListener(name, handleActivity, { passive: true }));
+        document.addEventListener("visibilitychange", handleVisibility);
+        schedule();
+
+        return () => {
+            clearTimeout(timer);
+            activityEvents.forEach((name) => window.removeEventListener(name, handleActivity));
+            document.removeEventListener("visibilitychange", handleVisibility);
+        };
+    }, [api, router, toast]);
+
     function handleRefresh() {
         setLoading(true);
         api
@@ -80,10 +120,6 @@ export function AdminDashboard() {
     }
 
     async function handleLogout() {
-        if (api.preview) {
-            toast.info("Mode pratinjau tidak memakai login");
-            return;
-        }
         const confirmed = await confirm({
             title: "Keluar dari admin?",
             message: "Anda perlu memasukkan password lagi untuk masuk kembali.",
@@ -108,28 +144,27 @@ export function AdminDashboard() {
 
     const stats = [
         { label: "Total tamu", value: guests.length, unit: "undangan" },
-        { label: "Link terkirim", value: sentCount, unit: "undangan" },
+        { label: "Terkirim", value: sentCount, unit: "undangan" },
         { label: "Belum dikirim", value: guests.length - sentCount, unit: "undangan" },
         { label: "Hadir", value: attendingPeople, unit: "orang" },
         { label: "Tidak hadir", value: notAttendingCount, unit: "tamu" },
         { label: "Masih ragu", value: unsureCount, unit: "tamu" },
     ];
 
-    return (
-        <div className="mx-auto max-w-3xl space-y-8">
-            {api.preview && (
-                <div className="flex items-center justify-center gap-2 rounded-full border border-highlight/40 bg-surface px-4 py-2 text-xs text-highlight shadow-sm">
-                    <Eye className="size-4" aria-hidden="true" />
-                    Mode pratinjau · data contoh, perubahan tidak disimpan
-                </div>
-            )}
+    const tabs: { id: Tab; label: string; count: number }[] = [
+        { id: "tamu", label: "Daftar Tamu", count: guests.length },
+        { id: "ucapan", label: "Ucapan", count: wishes.length },
+    ];
 
-            <header className="text-center">
-                <p className="font-script text-4xl text-highlight">Dashboard</p>
-                <h1 className="mt-1 font-serif text-3xl font-medium tracking-[0.12em] uppercase">Admin Undangan</h1>
-                <Ornament className="mx-auto mt-3 w-36 text-ornament" />
-                <p className="mt-3 text-sm text-muted">{getCoupleTitle(weddingData.couple)}</p>
-                <div className="mt-5 flex justify-center gap-2">
+    return (
+        <div className="mx-auto max-w-4xl space-y-5">
+            <header className={`${panelClass} flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between`}>
+                <div>
+                    <p className="font-script text-3xl leading-none text-highlight">Dashboard</p>
+                    <h1 className="mt-1 font-serif text-2xl font-medium tracking-[0.12em] uppercase">Admin Undangan</h1>
+                    <p className="mt-1 text-sm text-muted">{getCoupleTitle(weddingData.couple)}</p>
+                </div>
+                <div className="flex gap-2">
                     <button type="button" onClick={handleRefresh} disabled={loading} className={ghostButtonClass}>
                         <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
                         Muat ulang
@@ -142,49 +177,61 @@ export function AdminDashboard() {
             </header>
 
             {loadFailed && (
-                <p className="rounded-xl bg-surface px-4 py-3 text-center text-sm text-muted shadow-sm">
+                <p className="rounded-2xl bg-surface px-4 py-3 text-center text-sm text-muted shadow-sm">
                     {loadErrorMessage} Klik <span className="font-medium text-foreground">Muat ulang</span> untuk mencoba lagi.
                 </p>
             )}
 
-            <section aria-label="Statistik" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <section
+                aria-label="Statistik"
+                className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-border/70 shadow-sm sm:grid-cols-3 lg:grid-cols-6"
+            >
                 {stats.map((stat) => (
-                    <div key={stat.label} className={cardClass}>
+                    <div key={stat.label} className="bg-surface px-5 py-4">
                         <p className={labelClass}>{stat.label}</p>
                         <p className="mt-2 flex items-baseline gap-1.5">
-                            <span className="font-serif text-4xl leading-none font-medium text-highlight lining-nums tabular-nums">
+                            <span className="font-serif text-3xl leading-none font-medium text-highlight lining-nums tabular-nums">
                                 {loading ? "–" : stat.value}
                             </span>
-                            <span className="text-xs text-muted">{stat.unit}</span>
+                            <span className="text-[11px] text-muted">{stat.unit}</span>
                         </p>
                     </div>
                 ))}
             </section>
 
-            <div role="tablist" aria-label="Kelola data" className="flex gap-1 rounded-full bg-surface p-1 shadow-sm">
-                {tabs.map((tab) => {
-                    const selected = activeTab === tab.id;
-                    return (
-                        <button
-                            key={tab.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={selected}
-                            onClick={() => setActiveTab(tab.id)}
-                            className={`flex-1 rounded-full px-4 py-2.5 text-[11px] font-medium tracking-[0.15em] uppercase transition ${selected ? "bg-accent text-accent-foreground" : "text-muted hover:text-highlight"
-                                }`}
-                        >
-                            {tab.label}
-                        </button>
-                    );
-                })}
-            </div>
-
-            {activeTab === "tamu" ? (
-                <GuestPanel guests={guests} setGuests={setGuests} />
-            ) : (
-                <WishPanel wishes={wishes} setWishes={setWishes} />
-            )}
+            <section className={panelClass}>
+                <div role="tablist" aria-label="Kelola data" className="flex gap-6 border-b border-border/70 px-6">
+                    {tabs.map((tab) => {
+                        const selected = activeTab === tab.id;
+                        return (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={selected}
+                                onClick={() => setActiveTab(tab.id)}
+                                className={`-mb-px flex items-center gap-2 border-b-2 py-4 text-[11px] font-medium tracking-[0.15em] uppercase transition ${selected ? "border-accent text-foreground" : "border-transparent text-muted hover:text-highlight"
+                                    }`}
+                            >
+                                {tab.label}
+                                <span
+                                    className={`rounded-full px-2 py-0.5 text-[10px] tabular-nums ${selected ? "bg-accent text-accent-foreground" : "bg-sand text-muted"
+                                        }`}
+                                >
+                                    {tab.count}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+                <div className="p-5 sm:p-6">
+                    {activeTab === "tamu" ? (
+                        <GuestPanel guests={guests} setGuests={setGuests} />
+                    ) : (
+                        <WishPanel wishes={wishes} setWishes={setWishes} />
+                    )}
+                </div>
+            </section>
         </div>
     );
 }

@@ -5,6 +5,7 @@ import { useState, type SubmitEvent } from "react";
 import Confetti from "react-confetti";
 import { useToast } from "@/components/providers/ToastProvider";
 import { Ornament } from "@/components/ui/Ornament";
+import { Select } from "@/components/ui/Select";
 import { MAX_WISH_LENGTH } from "@/lib/limits";
 import type { Attendance, Wish } from "@/types";
 
@@ -151,18 +152,19 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                         <label htmlFor="guest-count" className={labelClass}>
                             Jumlah tamu
                         </label>
-                        <select
+                        <Select
                             id="guest-count"
                             value={guestCount}
                             onChange={(event) => setGuestCount(Number(event.target.value))}
-                            className={fieldClass}
+                            wrapperClassName="mt-2"
+                            className="py-3"
                         >
                             {Array.from({ length: guest.quota }, (_, index) => index + 1).map((count) => (
                                 <option key={count} value={count}>
                                     {count} orang
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                     </div>
                 )}
 
@@ -177,7 +179,7 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                         maxLength={MAX_WISH_LENGTH}
                         value={message}
                         onChange={(event) => setMessage(event.target.value)}
-                        placeholder="Tulis ucapan dan doa singkat untuk kedua mempelai"
+                        placeholder="Masukkan ucapan dan doa untuk kedua mempelai"
                         aria-describedby="wish-counter"
                         className={`${fieldClass} resize-none`}
                     />

@@ -1,17 +1,20 @@
 "use client";
 
-import { Check, Copy, Plus, Search, Send, Trash2, Undo2 } from "lucide-react";
+import { Check, Copy, MessageCircle, Plus, Search, Send, Trash2, Undo2, X } from "lucide-react";
 import { useMemo, useState, type Dispatch, type SetStateAction, type SubmitEvent } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { Select } from "@/components/ui/Select";
 import { copyText } from "@/lib/clipboard";
 import { guestLink } from "@/lib/format";
 import { MAX_GUEST_NAME_LENGTH, MAX_GUEST_QUOTA } from "@/lib/limits";
+import { whatsappShareUrl } from "@/lib/shareMessage";
 import type { Guest } from "@/types";
 import { useAdminApi } from "./adminApi";
+import { Pagination } from "./Pagination";
 import {
+    badgeBaseClass,
     badgeClasses,
-    cardClass,
     dangerButtonClass,
     fieldClass,
     ghostButtonClass,
@@ -26,6 +29,8 @@ type GuestPanelProps = {
     setGuests: Dispatch<SetStateAction<Guest[]>>;
 };
 
+const pageSize = 10;
+
 export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     const toast = useToast();
     const confirm = useConfirm();
@@ -35,16 +40,37 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     const [adding, setAdding] = useState(false);
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState<Filter>("semua");
+    const [page, setPage] = useState(1);
     const [busyId, setBusyId] = useState<string | null>(null);
     const [copiedId, setCopiedId] = useState<string | null>(null);
 
-    const visibleGuests = useMemo(() => {
+    const sentCount = guests.filter((guest) => guest.sent).length;
+
+    const filteredGuests = useMemo(() => {
         const keyword = query.trim().toLowerCase();
         return guests.filter((guest) => {
             const matchesFilter = filter === "semua" || (filter === "terkirim" ? guest.sent : !guest.sent);
-            return matchesFilter && (!keyword || guest.name.toLowerCase().includes(keyword));
+            const matchesKeyword =
+                !keyword || guest.name.toLowerCase().includes(keyword) || guest.slug.includes(keyword);
+            return matchesFilter && matchesKeyword;
         });
     }, [guests, query, filter]);
+
+    const totalPages = Math.max(1, Math.ceil(filteredGuests.length / pageSize));
+    const currentPage = Math.min(page, totalPages);
+    const pageGuests = filteredGuests.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+    const firstIndex = filteredGuests.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+    const lastIndex = (currentPage - 1) * pageSize + pageGuests.length;
+
+    function handleQueryChange(value: string) {
+        setQuery(value);
+        setPage(1);
+    }
+
+    function handleFilterChange(value: Filter) {
+        setFilter(value);
+        setPage(1);
+    }
 
     async function handleAdd(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -61,6 +87,35 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
         toast.success(`${result.data.name} berhasil ditambahkan`);
     }
 
+    async function updateSent(guest: Guest, sent: boolean, successMessage: string) {
+        setBusyId(guest.id);
+        const result = await api.setGuestSent(guest.id, sent);
+        setBusyId(null);
+        if (!result.ok) {
+            toast.error(result.error);
+            return;
+        }
+        setGuests((current) => current.map((item) => (item.id === guest.id ? { ...item, sent } : item)));
+        toast.success(successMessage);
+    }
+
+    async function handleShare(guest: Guest) {
+        window.open(whatsappShareUrl(guest.name, guest.slug), "_blank", "noopener,noreferrer");
+        if (guest.sent) {
+            toast.info(`WhatsApp dibuka untuk ${guest.name}`);
+            return;
+        }
+        await updateSent(guest, true, `Undangan ${guest.name} dibagikan dan ditandai terkirim`);
+    }
+
+    function handleToggleSent(guest: Guest) {
+        return updateSent(
+            guest,
+            !guest.sent,
+            guest.sent ? `${guest.name} ditandai belum dikirim` : `${guest.name} ditandai terkirim`,
+        );
+    }
+
     async function handleCopy(guest: Guest) {
         const copied = await copyText(guestLink(guest.slug));
         if (!copied) {
@@ -72,22 +127,10 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
         setTimeout(() => setCopiedId((current) => (current === guest.id ? null : current)), 2000);
     }
 
-    async function handleToggleSent(guest: Guest) {
-        setBusyId(guest.id);
-        const result = await api.setGuestSent(guest.id, !guest.sent);
-        setBusyId(null);
-        if (!result.ok) {
-            toast.error(result.error);
-            return;
-        }
-        setGuests((current) => current.map((item) => (item.id === guest.id ? { ...item, sent: !guest.sent } : item)));
-        toast.success(guest.sent ? `${guest.name} ditandai belum dikirim` : `${guest.name} ditandai terkirim`);
-    }
-
     async function handleDelete(guest: Guest) {
         const confirmed = await confirm({
             title: "Hapus tamu?",
-            message: `${guest.name} akan dihapus dari daftar tamu dan link undangannya tidak bisa dipakai untuk RSVP lagi.`,
+            message: `${guest.name} akan dihapus dari daftar tamu dan link undangannya tidak bisa dibuka lagi.`,
             confirmLabel: "Hapus",
         });
         if (!confirmed) return;
@@ -104,9 +147,8 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
 
     return (
         <div className="space-y-5">
-            <form onSubmit={handleAdd} className={cardClass}>
-                <p className="font-serif text-xl font-medium">Tambah tamu</p>
-                <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_6rem_auto] sm:items-end">
+            <form onSubmit={handleAdd} className="rounded-2xl bg-sand/60 p-4 sm:p-5">
+                <div className="grid gap-3 sm:grid-cols-[1fr_7.5rem_auto] sm:items-end">
                     <div>
                         <label htmlFor="guest-name" className={labelClass}>
                             Nama tamu
@@ -117,8 +159,8 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                             maxLength={MAX_GUEST_NAME_LENGTH}
                             value={name}
                             onChange={(event) => setName(event.target.value)}
-                            placeholder="Contoh: Budi Santoso"
-                            className={`mt-2 ${fieldClass}`}
+                            placeholder="Masukkan nama tamu"
+                            className={`mt-2 ${fieldClass} bg-surface`}
                         />
                     </div>
                     <div>
@@ -131,81 +173,106 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                             min={1}
                             max={MAX_GUEST_QUOTA}
                             required
-                            value={quota}
+                            value={quota || ""}
                             onChange={(event) => setQuota(Number(event.target.value))}
-                            className={`mt-2 ${fieldClass}`}
+                            placeholder="Masukkan kuota"
+                            className={`mt-2 ${fieldClass} bg-surface`}
                         />
                     </div>
-                    <button type="submit" disabled={adding} className={primaryButtonClass}>
+                    <button type="submit" disabled={adding} className={`${primaryButtonClass} h-10.5`}>
                         <Plus className="size-4" aria-hidden="true" />
                         {adding ? "Menyimpan..." : "Tambah"}
                     </button>
                 </div>
             </form>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="relative flex-1">
+            <div className="grid gap-3 sm:grid-cols-[1fr_13rem]">
+                <div className="relative">
                     <Search
                         className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted"
                         aria-hidden="true"
                     />
                     <input
                         type="search"
-                        aria-label="Cari nama tamu"
-                        placeholder="Cari nama tamu"
+                        aria-label="Cari nama atau link tamu"
+                        placeholder="Masukkan nama atau link tamu"
                         value={query}
-                        onChange={(event) => setQuery(event.target.value)}
-                        className={`${fieldClass} bg-surface pl-10`}
+                        onChange={(event) => handleQueryChange(event.target.value)}
+                        className={`${fieldClass} pr-10 pl-10 [&::-webkit-search-cancel-button]:hidden`}
                     />
+                    {query && (
+                        <button
+                            type="button"
+                            onClick={() => handleQueryChange("")}
+                            aria-label="Hapus pencarian"
+                            className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:bg-sand hover:text-foreground"
+                        >
+                            <X className="size-3.5" aria-hidden="true" />
+                        </button>
+                    )}
                 </div>
-                <select
+                <Select
                     aria-label="Filter status kirim"
                     value={filter}
-                    onChange={(event) => setFilter(event.target.value as Filter)}
-                    className={`${fieldClass} bg-surface sm:w-48`}
+                    onChange={(event) => handleFilterChange(event.target.value as Filter)}
                 >
-                    <option value="semua">Semua status</option>
-                    <option value="belum">Belum dikirim</option>
-                    <option value="terkirim">Sudah dikirim</option>
-                </select>
+                    <option value="semua">Semua status ({guests.length})</option>
+                    <option value="belum">Belum dikirim ({guests.length - sentCount})</option>
+                    <option value="terkirim">Sudah dikirim ({sentCount})</option>
+                </Select>
             </div>
 
             <p className="text-xs text-muted">
-                Menampilkan {visibleGuests.length} dari {guests.length} tamu
+                {filteredGuests.length === 0
+                    ? `0 dari ${guests.length} tamu`
+                    : `Menampilkan ${firstIndex}–${lastIndex} dari ${filteredGuests.length} tamu`}
             </p>
 
-            <ul className="space-y-3">
-                {visibleGuests.length === 0 ? (
-                    <li className={`${cardClass} text-center text-sm text-muted`}>Belum ada tamu.</li>
-                ) : (
-                    visibleGuests.map((guest) => {
+            {pageGuests.length === 0 ? (
+                <p className="rounded-2xl border border-dashed border-border py-10 text-center text-sm text-muted">
+                    {guests.length === 0 ? "Belum ada tamu." : "Tidak ada tamu yang cocok dengan pencarian."}
+                </p>
+            ) : (
+                <ul className="space-y-2">
+                    {pageGuests.map((guest) => {
                         const busy = busyId === guest.id;
                         const copied = copiedId === guest.id;
                         return (
-                            <li key={guest.id} className={cardClass}>
-                                <div className="flex flex-wrap items-start justify-between gap-3">
-                                    <div className="flex items-center gap-3">
-                                        <span
-                                            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sand font-serif text-lg font-medium text-highlight"
-                                            aria-hidden="true"
-                                        >
-                                            {guest.name.charAt(0).toUpperCase()}
-                                        </span>
-                                        <div>
-                                            <p className="font-medium">{guest.name}</p>
-                                            <p className="mt-0.5 text-xs text-muted">
-                                                {guest.quota} orang · /?to={guest.slug}
-                                            </p>
-                                        </div>
-                                    </div>
+                            <li
+                                key={guest.id}
+                                className={`flex flex-col gap-3 rounded-2xl border px-4 py-3.5 transition md:flex-row md:items-center ${guest.sent ? "border-transparent bg-sand/70" : "border-border/70 bg-surface"
+                                    }`}
+                            >
+                                <div className="flex min-w-0 flex-1 items-center gap-3">
                                     <span
-                                        className={`rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.08em] uppercase ${guest.sent ? badgeClasses.strong : badgeClasses.soft
+                                        className={`flex size-10 shrink-0 items-center justify-center rounded-full font-serif text-lg font-medium ${guest.sent ? "bg-accent text-accent-foreground" : "bg-sand text-highlight"
                                             }`}
+                                        aria-hidden="true"
                                     >
-                                        {guest.sent ? "Terkirim" : "Belum dikirim"}
+                                        {guest.sent ? <Check className="size-4.5" /> : guest.name.charAt(0).toUpperCase()}
                                     </span>
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <p className="truncate font-medium">{guest.name}</p>
+                                            <span className={`${badgeBaseClass} ${guest.sent ? badgeClasses.strong : badgeClasses.outline}`}>
+                                                {guest.sent ? "Terkirim" : "Belum dikirim"}
+                                            </span>
+                                        </div>
+                                        <p className="mt-0.5 truncate text-xs text-muted">
+                                            {guest.quota} orang · /?to={guest.slug}
+                                        </p>
+                                    </div>
                                 </div>
-                                <div className="mt-4 flex flex-wrap gap-2 border-t border-border/70 pt-4">
+                                <div className="flex flex-wrap gap-2 pl-13 md:pl-0">
+                                    <button
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => handleShare(guest)}
+                                        className={guest.sent ? ghostButtonClass : `${primaryButtonClass} px-3.5 py-1.5`}
+                                    >
+                                        <MessageCircle className="size-3.5" aria-hidden="true" />
+                                        {guest.sent ? "Kirim ulang" : "WhatsApp"}
+                                    </button>
                                     <button type="button" onClick={() => handleCopy(guest)} className={ghostButtonClass}>
                                         {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
                                         {copied ? "Tersalin" : "Salin link"}
@@ -214,6 +281,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                                         type="button"
                                         disabled={busy}
                                         onClick={() => handleToggleSent(guest)}
+                                        aria-label={guest.sent ? `Tandai ${guest.name} belum dikirim` : `Tandai ${guest.name} terkirim`}
                                         className={ghostButtonClass}
                                     >
                                         {guest.sent ? (
@@ -221,18 +289,25 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                                         ) : (
                                             <Send className="size-3.5" aria-hidden="true" />
                                         )}
-                                        {guest.sent ? "Tandai belum" : "Tandai terkirim"}
+                                        <span className="hidden sm:inline">{guest.sent ? "Batal" : "Tandai"}</span>
                                     </button>
-                                    <button type="button" disabled={busy} onClick={() => handleDelete(guest)} className={dangerButtonClass}>
+                                    <button
+                                        type="button"
+                                        disabled={busy}
+                                        onClick={() => handleDelete(guest)}
+                                        aria-label={`Hapus ${guest.name}`}
+                                        className={dangerButtonClass}
+                                    >
                                         <Trash2 className="size-3.5" aria-hidden="true" />
-                                        Hapus
                                     </button>
                                 </div>
                             </li>
                         );
-                    })
-                )}
-            </ul>
+                    })}
+                </ul>
+            )}
+
+            <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} />
         </div>
     );
 }

@@ -64,6 +64,7 @@ export function LoginForm() {
                                 autoFocus
                                 value={password}
                                 onChange={(event) => setPassword(event.target.value)}
+                                placeholder="Masukkan password"
                                 className={`${fieldClass} pr-11`}
                             />
                             <button

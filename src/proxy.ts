@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const publicPaths = new Set(["/", "/opengraph-image"]);
-const internalPrefixes = ["/admin"];
 const notFoundPath = "/halaman-tidak-ditemukan";
 
 function parseSlugs(value: string | undefined) {
@@ -19,18 +18,13 @@ function rewriteTo(request: NextRequest, pathname: string) {
 
 export function proxy(request: NextRequest) {
     const path = request.nextUrl.pathname.replace(/\/+$/, "") || "/";
-    const slug = path.slice(1);
 
-    if (internalPrefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(`${prefix}-`))) {
+    if (path === "/admin" || path.startsWith("/admin/") || path.startsWith("/admin-")) {
         return rewriteTo(request, notFoundPath);
     }
 
-    if (parseSlugs(process.env.ADMIN_ROUTE_SLUG).includes(slug)) {
+    if (parseSlugs(process.env.ADMIN_ROUTE_SLUG).includes(path.slice(1))) {
         return rewriteTo(request, "/admin");
-    }
-
-    if (parseSlugs(process.env.ADMIN_PREVIEW_SLUG).includes(slug)) {
-        return rewriteTo(request, "/admin-preview");
     }
 
     if (publicPaths.has(path)) {
