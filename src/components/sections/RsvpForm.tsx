@@ -3,7 +3,9 @@
 import { Send } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
 import Confetti from "react-confetti";
+import { useToast } from "@/components/providers/ToastProvider";
 import { Ornament } from "@/components/ui/Ornament";
+import { MAX_WISH_LENGTH } from "@/lib/limits";
 import type { Attendance, Wish } from "@/types";
 
 export type PublicWish = Omit<Wish, "guestCount">;
@@ -19,15 +21,11 @@ type RsvpFormProps = {
     onSubmitted: (wish: PublicWish) => void;
 };
 
-type Status = "idle" | "sending" | "success" | "error";
-
 const attendanceOptions: { value: Attendance; label: string }[] = [
     { value: "hadir", label: "Hadir" },
     { value: "tidak_hadir", label: "Tidak Hadir" },
     { value: "ragu", label: "Masih Ragu" },
 ];
-
-const maxMessageLength = 500;
 
 const confettiColors = ["#8a7663", "#a89c8c", "#ddd5c9", "#efeae2", "#3b3936"];
 
@@ -37,18 +35,24 @@ const fieldClass =
     "mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-sm transition placeholder:text-muted/70 focus:border-highlight focus:ring-2 focus:ring-highlight/20 focus:outline-none";
 
 export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
+    const toast = useToast();
     const [attendance, setAttendance] = useState<Attendance>("hadir");
     const [guestCount, setGuestCount] = useState(1);
     const [message, setMessage] = useState("");
-    const [status, setStatus] = useState<Status>("idle");
-    const [feedback, setFeedback] = useState("");
+    const [sending, setSending] = useState(false);
+    const [submitted, setSubmitted] = useState(false);
     const [showConfetti, setShowConfetti] = useState(false);
+
+    const remaining = MAX_WISH_LENGTH - message.length;
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (status === "sending") return;
-        setStatus("sending");
-        setFeedback("");
+        if (sending) return;
+        if (!message.trim()) {
+            toast.error("Ucapan tidak boleh kosong");
+            return;
+        }
+        setSending(true);
 
         try {
             const response = await fetch("/api/wishes", {
@@ -63,18 +67,18 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
             });
             const data = await response.json();
             if (!response.ok) {
-                setStatus("error");
-                setFeedback(data.error ?? "Gagal mengirim ucapan");
+                toast.error(data.error ?? "Gagal mengirim ucapan");
                 return;
             }
             onSubmitted(data.wish);
-            setStatus("success");
-            setFeedback("Konfirmasi dan doa restu Anda sudah kami terima.");
+            setSubmitted(true);
             setMessage("");
             setShowConfetti(attendance === "hadir");
+            toast.success("Terima kasih! Ucapan Anda berhasil terkirim");
         } catch {
-            setStatus("error");
-            setFeedback("Koneksi bermasalah. Silakan coba lagi.");
+            toast.error("Koneksi bermasalah. Silakan coba lagi.");
+        } finally {
+            setSending(false);
         }
     }
 
@@ -83,7 +87,7 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
         <div className="pointer-events-none absolute inset-2 rounded-[1.25rem] border border-ornament/40" aria-hidden="true" />
     );
 
-    if (status === "success") {
+    if (submitted) {
         return (
             <div className={`${cardClass} text-center`}>
                 {innerFrame}
@@ -99,9 +103,7 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                 <div className="relative py-6">
                     <p className="font-script text-5xl text-highlight">Terima kasih</p>
                     <Ornament className="mx-auto mt-3 w-32 text-ornament" />
-                    <p className="mt-4 text-sm leading-relaxed text-muted" role="status">
-                        {feedback}
-                    </p>
+                    <p className="mt-4 text-sm leading-relaxed text-muted">Konfirmasi dan doa restu Anda sudah kami terima.</p>
                 </div>
             </div>
         );
@@ -171,31 +173,29 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                     <textarea
                         id="wish-message"
                         required
-                        rows={4}
-                        maxLength={maxMessageLength}
+                        rows={3}
+                        maxLength={MAX_WISH_LENGTH}
                         value={message}
                         onChange={(event) => setMessage(event.target.value)}
-                        placeholder="Tulis ucapan dan doa terbaik untuk kedua mempelai"
+                        placeholder="Tulis ucapan dan doa singkat untuk kedua mempelai"
+                        aria-describedby="wish-counter"
                         className={`${fieldClass} resize-none`}
                     />
-                    <p className="mt-1.5 text-right text-[11px] text-muted tabular-nums">
-                        {message.length}/{maxMessageLength}
+                    <p
+                        id="wish-counter"
+                        className={`mt-1.5 text-right text-[11px] tabular-nums ${remaining <= 10 ? "text-highlight" : "text-muted"}`}
+                    >
+                        {message.length}/{MAX_WISH_LENGTH}
                     </p>
                 </div>
 
-                {status === "error" && (
-                    <p role="alert" className="rounded-xl bg-sand px-4 py-3 text-sm">
-                        {feedback}
-                    </p>
-                )}
-
                 <button
                     type="submit"
-                    disabled={status === "sending"}
+                    disabled={sending}
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-xs font-medium tracking-[0.2em] text-accent-foreground uppercase shadow-lg shadow-black/10 transition hover:opacity-90 disabled:opacity-60"
                 >
                     <Send className="size-4" aria-hidden="true" />
-                    {status === "sending" ? "Mengirim..." : "Kirim Ucapan"}
+                    {sending ? "Mengirim..." : "Kirim Ucapan"}
                 </button>
             </div>
         </form>

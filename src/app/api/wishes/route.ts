@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { MAX_WISH_LENGTH } from "@/lib/limits";
 import { getClientIp, rateLimit, rateLimits } from "@/lib/rateLimit";
 import { addWish, findGuestBySlug, getWishes } from "@/lib/sheets";
 import type { Attendance, Wish } from "@/types";
 
 const attendanceValues: Attendance[] = ["hadir", "tidak_hadir", "ragu"];
-const maxMessageLength = 500;
 
 function errorResponse(message: string, status: number, headers?: HeadersInit) {
     return NextResponse.json({ error: message }, { status, headers });
@@ -43,8 +43,8 @@ export async function POST(request: NextRequest) {
     const { slug, message, attendance, guestCount } = body;
     if (typeof slug !== "string" || !slug.trim()) return errorResponse("Link undangan tidak valid", 400);
     if (typeof message !== "string" || !message.trim()) return errorResponse("Ucapan wajib diisi", 400);
-    if (message.trim().length > maxMessageLength) {
-        return errorResponse(`Ucapan maksimal ${maxMessageLength} karakter`, 400);
+    if (message.trim().length > MAX_WISH_LENGTH) {
+        return errorResponse(`Ucapan maksimal ${MAX_WISH_LENGTH} karakter`, 400);
     }
     if (!attendanceValues.includes(attendance as Attendance)) {
         return errorResponse("Pilih status kehadiran", 400);

@@ -2,14 +2,16 @@
 
 import { Check, Copy, Plus, Search, Send, Trash2, Undo2 } from "lucide-react";
 import { useMemo, useState, type Dispatch, type SetStateAction, type SubmitEvent } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
+import { useToast } from "@/components/providers/ToastProvider";
 import { copyText } from "@/lib/clipboard";
 import { guestLink } from "@/lib/format";
+import { MAX_GUEST_NAME_LENGTH, MAX_GUEST_QUOTA } from "@/lib/limits";
 import type { Guest } from "@/types";
 import {
     badgeClasses,
     cardClass,
     dangerButtonClass,
-    feedbackClass,
     fieldClass,
     ghostButtonClass,
     labelClass,
@@ -24,6 +26,8 @@ type GuestPanelProps = {
 };
 
 export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
+    const toast = useToast();
+    const confirm = useConfirm();
     const [name, setName] = useState("");
     const [quota, setQuota] = useState(1);
     const [adding, setAdding] = useState(false);
@@ -31,7 +35,6 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     const [filter, setFilter] = useState<Filter>("semua");
     const [busyId, setBusyId] = useState<string | null>(null);
     const [copiedId, setCopiedId] = useState<string | null>(null);
-    const [feedback, setFeedback] = useState("");
 
     const visibleGuests = useMemo(() => {
         const keyword = query.trim().toLowerCase();
@@ -44,7 +47,6 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     async function handleAdd(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         setAdding(true);
-        setFeedback("");
         try {
             const response = await fetch("/api/admin/guests", {
                 method: "POST",
@@ -53,15 +55,15 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
             });
             const data = await response.json();
             if (!response.ok) {
-                setFeedback(data.error ?? "Gagal menambah tamu");
+                toast.error(data.error ?? "Gagal menambah tamu");
                 return;
             }
             setGuests((current) => [...current, data.guest]);
             setName("");
             setQuota(1);
-            setFeedback(`${data.guest.name} berhasil ditambahkan`);
+            toast.success(`${data.guest.name} berhasil ditambahkan`);
         } catch {
-            setFeedback("Koneksi bermasalah. Silakan coba lagi.");
+            toast.error("Koneksi bermasalah. Silakan coba lagi.");
         } finally {
             setAdding(false);
         }
@@ -70,10 +72,11 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     async function handleCopy(guest: Guest) {
         const copied = await copyText(guestLink(guest.slug));
         if (!copied) {
-            setFeedback("Gagal menyalin link. Salin manual dari daftar.");
+            toast.error("Gagal menyalin link. Coba lagi.");
             return;
         }
         setCopiedId(guest.id);
+        toast.success(`Link untuk ${guest.name} disalin`);
         setTimeout(() => setCopiedId((current) => (current === guest.id ? null : current)), 2000);
     }
 
@@ -86,30 +89,36 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                 body: JSON.stringify({ sent: !guest.sent }),
             });
             if (!response.ok) {
-                setFeedback("Gagal memperbarui status kirim");
+                toast.error("Gagal memperbarui status kirim");
                 return;
             }
             setGuests((current) => current.map((item) => (item.id === guest.id ? { ...item, sent: !guest.sent } : item)));
+            toast.success(guest.sent ? `${guest.name} ditandai belum dikirim` : `${guest.name} ditandai terkirim`);
         } catch {
-            setFeedback("Koneksi bermasalah. Silakan coba lagi.");
+            toast.error("Koneksi bermasalah. Silakan coba lagi.");
         } finally {
             setBusyId(null);
         }
     }
 
     async function handleDelete(guest: Guest) {
-        if (!window.confirm(`Hapus ${guest.name} dari daftar tamu?`)) return;
+        const confirmed = await confirm({
+            title: "Hapus tamu?",
+            message: `${guest.name} akan dihapus dari daftar tamu dan link undangannya tidak bisa dipakai untuk RSVP lagi.`,
+            confirmLabel: "Hapus",
+        });
+        if (!confirmed) return;
         setBusyId(guest.id);
         try {
             const response = await fetch(`/api/admin/guests/${guest.id}`, { method: "DELETE" });
             if (!response.ok) {
-                setFeedback("Gagal menghapus tamu");
+                toast.error("Gagal menghapus tamu");
                 return;
             }
             setGuests((current) => current.filter((item) => item.id !== guest.id));
-            setFeedback(`${guest.name} dihapus`);
+            toast.success(`${guest.name} berhasil dihapus`);
         } catch {
-            setFeedback("Koneksi bermasalah. Silakan coba lagi.");
+            toast.error("Koneksi bermasalah. Silakan coba lagi.");
         } finally {
             setBusyId(null);
         }
@@ -127,7 +136,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                         <input
                             id="guest-name"
                             required
-                            maxLength={100}
+                            maxLength={MAX_GUEST_NAME_LENGTH}
                             value={name}
                             onChange={(event) => setName(event.target.value)}
                             placeholder="Contoh: Budi Santoso"
@@ -142,7 +151,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                             id="guest-quota"
                             type="number"
                             min={1}
-                            max={20}
+                            max={MAX_GUEST_QUOTA}
                             required
                             value={quota}
                             onChange={(event) => setQuota(Number(event.target.value))}
@@ -155,12 +164,6 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                     </button>
                 </div>
             </form>
-
-            {feedback && (
-                <p className={feedbackClass} role="status">
-                    {feedback}
-                </p>
-            )}
 
             <div className="flex flex-col gap-3 sm:flex-row">
                 <div className="relative flex-1">

@@ -3,6 +3,8 @@
 import { LogOut, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
+import { useToast } from "@/components/providers/ToastProvider";
 import { Ornament } from "@/components/ui/Ornament";
 import { getCoupleTitle } from "@/lib/couple";
 import { weddingData } from "@/lib/weddingData";
@@ -35,23 +37,27 @@ async function fetchAdminData(): Promise<AdminData | "unauthorized"> {
 
 export function AdminDashboard() {
     const router = useRouter();
+    const toast = useToast();
+    const confirm = useConfirm();
     const [guests, setGuests] = useState<Guest[]>([]);
     const [wishes, setWishes] = useState<Wish[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [loadFailed, setLoadFailed] = useState(false);
     const [activeTab, setActiveTab] = useState<Tab>("tamu");
 
     const applyResult = useCallback(
         (result: AdminData | "unauthorized") => {
             if (result === "unauthorized") {
+                toast.info("Sesi berakhir. Silakan masuk kembali.");
                 router.refresh();
-                return;
+                return false;
             }
             setGuests(result.guests);
             setWishes(result.wishes);
-            setError("");
+            setLoadFailed(false);
+            return true;
         },
-        [router],
+        [router, toast],
     );
 
     useEffect(() => {
@@ -61,7 +67,9 @@ export function AdminDashboard() {
                 if (active) applyResult(result);
             })
             .catch(() => {
-                if (active) setError(loadErrorMessage);
+                if (!active) return;
+                setLoadFailed(true);
+                toast.error(loadErrorMessage);
             })
             .finally(() => {
                 if (active) setLoading(false);
@@ -69,19 +77,35 @@ export function AdminDashboard() {
         return () => {
             active = false;
         };
-    }, [applyResult]);
+    }, [applyResult, toast]);
 
     function handleRefresh() {
         setLoading(true);
         fetchAdminData()
-            .then(applyResult)
-            .catch(() => setError(loadErrorMessage))
+            .then((result) => {
+                if (applyResult(result)) toast.success("Data berhasil dimuat ulang");
+            })
+            .catch(() => {
+                setLoadFailed(true);
+                toast.error(loadErrorMessage);
+            })
             .finally(() => setLoading(false));
     }
 
     async function handleLogout() {
-        await fetch("/api/admin/session", { method: "DELETE" });
-        router.refresh();
+        const confirmed = await confirm({
+            title: "Keluar dari admin?",
+            message: "Anda perlu memasukkan password lagi untuk masuk kembali.",
+            confirmLabel: "Keluar",
+        });
+        if (!confirmed) return;
+        try {
+            await fetch("/api/admin/session", { method: "DELETE" });
+            toast.success("Berhasil keluar");
+            router.refresh();
+        } catch {
+            toast.error("Gagal keluar. Silakan coba lagi.");
+        }
     }
 
     const sentCount = guests.filter((guest) => guest.sent).length;
@@ -119,9 +143,9 @@ export function AdminDashboard() {
                 </div>
             </header>
 
-            {error && (
-                <p role="alert" className="rounded-xl bg-surface px-4 py-3 text-center text-sm shadow-sm">
-                    {error}
+            {loadFailed && (
+                <p className="rounded-xl bg-surface px-4 py-3 text-center text-sm text-muted shadow-sm">
+                    {loadErrorMessage} Klik <span className="font-medium text-foreground">Muat ulang</span> untuk mencoba lagi.
                 </p>
             )}
 

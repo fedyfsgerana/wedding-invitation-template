@@ -2,6 +2,7 @@
 
 import { Check, Copy, Gift } from "lucide-react";
 import { useState } from "react";
+import { useToast } from "@/components/providers/ToastProvider";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { copyText } from "@/lib/clipboard";
@@ -12,15 +13,20 @@ function formatAccountNumber(number: string) {
 }
 
 export function GiftSection() {
+    const toast = useToast();
     const { accounts, shippingAddress } = weddingData.gift;
     const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
     if (accounts.length === 0 && !shippingAddress) return null;
 
-    async function handleCopy(key: string, text: string) {
+    async function handleCopy(key: string, text: string, successMessage: string) {
         const copied = await copyText(text);
-        if (!copied) return;
+        if (!copied) {
+            toast.error("Gagal menyalin. Silakan salin manual.");
+            return;
+        }
         setCopiedKey(key);
+        toast.success(successMessage);
         setTimeout(() => setCopiedKey((current) => (current === key ? null : current)), 2000);
     }
 
@@ -56,7 +62,9 @@ export function GiftSection() {
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={() => handleCopy(key, account.number.replace(/\s+/g, ""))}
+                                            onClick={() =>
+                                                handleCopy(key, account.number.replace(/\s+/g, ""), `Nomor rekening ${account.bank} disalin`)
+                                            }
                                             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-medium backdrop-blur transition hover:bg-white/25"
                                         >
                                             {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
@@ -80,7 +88,13 @@ export function GiftSection() {
                                 <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-muted">{shippingAddress.address}</p>
                                 <button
                                     type="button"
-                                    onClick={() => handleCopy("address", `${shippingAddress.recipient}, ${shippingAddress.address}`)}
+                                    onClick={() =>
+                                        handleCopy(
+                                            "address",
+                                            `${shippingAddress.recipient}, ${shippingAddress.address}`,
+                                            "Alamat pengiriman disalin",
+                                        )
+                                    }
                                     className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-accent px-5 py-2 text-[11px] font-medium tracking-[0.12em] uppercase transition hover:bg-accent hover:text-accent-foreground"
                                 >
                                     {copiedKey === "address" ? (
@@ -95,9 +109,6 @@ export function GiftSection() {
                     </Reveal>
                 )}
             </div>
-            <p className="sr-only" aria-live="polite">
-                {copiedKey ? "Berhasil disalin" : ""}
-            </p>
         </section>
     );
 }

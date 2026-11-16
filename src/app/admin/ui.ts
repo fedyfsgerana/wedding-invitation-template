@@ -19,5 +19,3 @@ export const badgeClasses = {
     soft: "bg-sand text-highlight",
     outline: "border border-border text-muted",
 };
-
-export const feedbackClass = "rounded-xl bg-surface px-4 py-3 text-sm text-muted shadow-sm";

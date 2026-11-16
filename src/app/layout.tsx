@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Jost, Pinyon_Script } from "next/font/google";
 import type { ReactNode } from "react";
 import { AudioProvider } from "@/components/providers/AudioProvider";
+import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { ToastProvider } from "@/components/providers/ToastProvider";
 import { weddingData } from "@/lib/weddingData";
 import "./globals.css";
 
@@ -69,7 +71,11 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       </head>
       <body className="bg-background font-sans text-foreground antialiased">
         <ThemeProvider>
-          <AudioProvider>{children}</AudioProvider>
+          <ToastProvider>
+            <ConfirmProvider>
+              <AudioProvider>{children}</AudioProvider>
+            </ConfirmProvider>
+          </ToastProvider>
         </ThemeProvider>
       </body>
     </html>

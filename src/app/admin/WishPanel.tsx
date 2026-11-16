@@ -2,8 +2,10 @@
 
 import { Trash2 } from "lucide-react";
 import { useState, type Dispatch, type SetStateAction } from "react";
+import { useConfirm } from "@/components/providers/ConfirmProvider";
+import { useToast } from "@/components/providers/ToastProvider";
 import type { Attendance, Wish } from "@/types";
-import { badgeClasses, cardClass, dangerButtonClass, feedbackClass } from "./ui";
+import { badgeClasses, cardClass, dangerButtonClass } from "./ui";
 
 type WishPanelProps = {
     wishes: Wish[];
@@ -25,22 +27,28 @@ const attendanceBadges: Record<Attendance, string> = {
 const timeFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" });
 
 export function WishPanel({ wishes, setWishes }: WishPanelProps) {
+    const toast = useToast();
+    const confirm = useConfirm();
     const [busyId, setBusyId] = useState<string | null>(null);
-    const [feedback, setFeedback] = useState("");
 
     async function handleDelete(wish: Wish) {
-        if (!window.confirm(`Hapus ucapan dari ${wish.name}?`)) return;
+        const confirmed = await confirm({
+            title: "Hapus ucapan?",
+            message: `Ucapan dan konfirmasi kehadiran dari ${wish.name} akan dihapus permanen.`,
+            confirmLabel: "Hapus",
+        });
+        if (!confirmed) return;
         setBusyId(wish.id);
         try {
             const response = await fetch(`/api/admin/wishes/${wish.id}`, { method: "DELETE" });
             if (!response.ok) {
-                setFeedback("Gagal menghapus ucapan");
+                toast.error("Gagal menghapus ucapan");
                 return;
             }
             setWishes((current) => current.filter((item) => item.id !== wish.id));
-            setFeedback(`Ucapan dari ${wish.name} dihapus`);
+            toast.success(`Ucapan dari ${wish.name} berhasil dihapus`);
         } catch {
-            setFeedback("Koneksi bermasalah. Silakan coba lagi.");
+            toast.error("Koneksi bermasalah. Silakan coba lagi.");
         } finally {
             setBusyId(null);
         }
@@ -48,11 +56,6 @@ export function WishPanel({ wishes, setWishes }: WishPanelProps) {
 
     return (
         <div className="space-y-4">
-            {feedback && (
-                <p className={feedbackClass} role="status">
-                    {feedback}
-                </p>
-            )}
             <p className="text-xs text-muted">{wishes.length} ucapan masuk</p>
             <ul className="space-y-3">
                 {wishes.length === 0 ? (
