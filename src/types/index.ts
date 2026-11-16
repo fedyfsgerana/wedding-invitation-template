@@ -74,6 +74,8 @@ export type SiteMeta = {
     heroImage?: string;
     coverGreeting: string;
     coverButtonLabel: string;
+    openingGreeting?: string;
+    closingGreeting?: string;
     heroCaption?: string;
     heroLocation?: string;
 };

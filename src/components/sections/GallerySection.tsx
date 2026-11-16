@@ -1,17 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { ArchFrame } from "@/components/ui/ArchFrame";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { weddingData } from "@/lib/weddingData";
 
-const tileAspects = ["aspect-3/4", "aspect-square", "aspect-4/5", "aspect-square", "aspect-3/4", "aspect-4/5"];
-
 const controlClass =
-    "flex size-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/30";
+    "flex size-11 items-center justify-center rounded-full border border-gold/70 bg-maroon-dark/60 text-gold transition hover:bg-gold hover:text-maroon-dark";
 
 export function GallerySection() {
     const { gallery } = weddingData;
@@ -55,29 +54,19 @@ export function GallerySection() {
     };
 
     return (
-        <section id="galeri" className="bg-sand px-6 py-20 sm:py-28">
-            <SectionTitle eyebrow="Our Moments" title="Galeri" />
-            <ul className="mx-auto max-w-4xl columns-2 gap-3 md:columns-3">
+        <section id="galeri" className="px-4 py-20 sm:px-6 sm:py-24">
+            <SectionTitle title="Gallery" icon={<Images className="size-5" aria-hidden="true" />} />
+            <ul className="mx-auto grid max-w-3xl grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 sm:gap-x-7">
                 {gallery.map((image, index) => (
-                    <li key={image.src} className="mb-3 break-inside-avoid">
+                    <li key={image.src}>
                         <Reveal delay={(index % 3) * 0.08}>
                             <button
                                 type="button"
                                 onClick={() => setActiveIndex(index)}
                                 aria-label={`Buka ${image.alt}`}
-                                className="group block w-full rounded-2xl bg-surface p-1.5 shadow-sm transition hover:shadow-md"
+                                className="block w-full transition hover:-translate-y-1"
                             >
-                                <span
-                                    className={`relative block w-full overflow-hidden rounded-xl bg-sand ${tileAspects[index % tileAspects.length]}`}
-                                >
-                                    <Image
-                                        src={image.src}
-                                        alt={image.alt}
-                                        fill
-                                        sizes="(min-width: 768px) 18rem, 50vw"
-                                        className="object-cover transition duration-700 group-hover:scale-105"
-                                    />
-                                </span>
+                                <ArchFrame src={image.src} alt={image.alt} sizes="(min-width: 640px) 15rem, 45vw" />
                             </button>
                         </Reveal>
                     </li>
@@ -90,7 +79,7 @@ export function GallerySection() {
                         role="dialog"
                         aria-modal="true"
                         aria-label={activeImage.alt}
-                        className="fixed inset-0 z-70 flex items-center justify-center bg-[#2f2d2a]/95 p-4"
+                        className="fixed inset-0 z-70 flex items-center justify-center bg-maroon-dark/95 p-4"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
@@ -106,7 +95,12 @@ export function GallerySection() {
                             <Image src={activeImage.src} alt={activeImage.alt} fill sizes="100vw" className="object-contain" />
                         </motion.div>
 
-                        <button type="button" onClick={handleControl(close)} aria-label="Tutup" className={`${controlClass} absolute top-4 right-4`}>
+                        <button
+                            type="button"
+                            onClick={handleControl(close)}
+                            aria-label="Tutup"
+                            className={`${controlClass} absolute top-4 right-4`}
+                        >
                             <X className="size-5" aria-hidden="true" />
                         </button>
                         {total > 1 && (
@@ -129,7 +123,7 @@ export function GallerySection() {
                                 </button>
                             </>
                         )}
-                        <p className="absolute bottom-6 left-1/2 -translate-x-1/2 font-serif text-lg text-white/80 tabular-nums">
+                        <p className="absolute bottom-6 left-1/2 -translate-x-1/2 font-serif text-lg text-gold tabular-nums">
                             {activeIndex + 1} / {total}
                         </p>
                     </motion.div>

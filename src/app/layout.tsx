@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Jost, Pinyon_Script } from "next/font/google";
+import { Cormorant_Garamond, Pinyon_Script } from "next/font/google";
 import type { ReactNode } from "react";
 import { AudioProvider } from "@/components/providers/AudioProvider";
 import { ConfirmProvider } from "@/components/providers/ConfirmProvider";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import { weddingData } from "@/lib/weddingData";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
@@ -23,15 +22,7 @@ const pinyon = Pinyon_Script({
   display: "swap",
 });
 
-const jost = Jost({
-  subsets: ["latin"],
-  variable: "--font-jost",
-  display: "swap",
-});
-
 const { site } = weddingData;
-
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}})()`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
@@ -53,30 +44,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#1f1e1c" },
-  ],
+  themeColor: "#6e1414",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html
-      lang="id"
-      suppressHydrationWarning
-      className={`${cormorant.variable} ${pinyon.variable} ${jost.variable}`}
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang="id" className={`${cormorant.variable} ${pinyon.variable}`}>
       <body className="bg-background font-sans text-foreground antialiased">
-        <ThemeProvider>
-          <ToastProvider>
-            <ConfirmProvider>
-              <AudioProvider>{children}</AudioProvider>
-            </ConfirmProvider>
-          </ToastProvider>
-        </ThemeProvider>
+        <ToastProvider>
+          <ConfirmProvider>
+            <AudioProvider>{children}</AudioProvider>
+          </ConfirmProvider>
+        </ToastProvider>
       </body>
     </html>
   );

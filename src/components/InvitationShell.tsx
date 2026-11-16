@@ -4,12 +4,12 @@ import { AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { FloatingControls } from "@/components/layout/FloatingControls";
-import { GrainOverlay } from "@/components/layout/GrainOverlay";
 import { Navbar } from "@/components/layout/Navbar";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { useAudio } from "@/components/providers/AudioProvider";
 import { AgendaSection } from "@/components/sections/AgendaSection";
 import { ClosingSection } from "@/components/sections/ClosingSection";
+import { CountdownSection } from "@/components/sections/CountdownSection";
 import { CoupleSection } from "@/components/sections/CoupleSection";
 import { CoverSection } from "@/components/sections/CoverSection";
 import { EventsSection } from "@/components/sections/EventsSection";
@@ -42,8 +42,6 @@ export function InvitationShell({ guest }: { guest: InvitedGuest | null }) {
 
     return (
         <>
-            <GrainOverlay />
-
             <AnimatePresence>
                 {!opened && <CoverSection key="cover" guestName={guest?.name ?? null} onOpen={handleOpen} />}
             </AnimatePresence>
@@ -52,10 +50,11 @@ export function InvitationShell({ guest }: { guest: InvitedGuest | null }) {
                 <HeroSection />
                 <QuoteSection />
                 <CoupleSection />
-                <LoveStorySection />
                 <EventsSection />
                 <AgendaSection />
+                <CountdownSection />
                 <GallerySection />
+                <LoveStorySection />
                 <RsvpSection guest={guest} />
                 <GiftSection />
                 <ClosingSection />

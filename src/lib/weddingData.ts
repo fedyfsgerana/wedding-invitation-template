@@ -33,6 +33,8 @@ export const weddingData: WeddingData = {
         heroImage: "/images/hero.jpg",
         coverGreeting: "Dear",
         coverButtonLabel: "Open Invitation",
+        openingGreeting: "Assalamu'alaikum Warahmatullahi Wabarakatuh",
+        closingGreeting: "Wassalamu'alaikum Warahmatullahi Wabarakatuh",
         heroCaption:
             "Dengan mengucapkan rasa syukur dan memohon ridho Allah SWT, kami bermaksud mengundang ke acara pernikahan kami.",
         heroLocation: "Villa Kuku Ameh Kubang Bungkuak, Kec. Situjuah Limo Nagari",
@@ -57,6 +59,10 @@ export const weddingData: WeddingData = {
             instagram: "nova.octt",
             photo: "/images/bride.jpg",
         },
+    },
+    quote: {
+        text: "Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.",
+        source: "QS. Ar-Rum: 21",
     },
     loveStory: [
         {

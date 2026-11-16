@@ -2,9 +2,10 @@
 
 import { motion } from "framer-motion";
 import { MailOpen } from "lucide-react";
-import { ArchFrame, Ornament } from "@/components/ui/Ornament";
+import { ArchFrame } from "@/components/ui/ArchFrame";
+import { Ornament, PucukRebungBorder, RumahGadang } from "@/components/ui/Ornament";
 import { getOrderedCouple } from "@/lib/couple";
-import { formatShortDate } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { weddingData } from "@/lib/weddingData";
 
 type CoverSectionProps = {
@@ -20,43 +21,52 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
     return (
         <motion.section
             aria-label="Sampul undangan"
-            className="fixed inset-0 z-60 overflow-y-auto bg-sand text-foreground"
-            exit={{ opacity: 0, scale: 1.03 }}
-            transition={{ duration: 0.8, ease: "easeInOut" }}
+            className="bg-songket fixed inset-0 z-60 flex flex-col overflow-y-auto text-foreground"
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1, ease: "easeInOut" }}
         >
-            <div className="pointer-events-none fixed inset-3 border border-ornament/50 sm:inset-5" aria-hidden="true" />
-            <div className="pointer-events-none fixed inset-4.5 border border-ornament/30 sm:inset-6.5" aria-hidden="true" />
+            <PucukRebungBorder className="shrink-0" />
 
-            <div className="relative mx-auto flex min-h-full max-w-md flex-col items-center justify-center px-10 py-16 text-center">
-                <p className="text-[11px] tracking-[0.4em] text-muted uppercase">The Wedding of</p>
-
-                <ArchFrame src={site.coverImage} alt="" sizes="13rem" preload className="mt-6 w-40 sm:w-52" />
-
-                <h1 className="mt-6 font-script text-6xl leading-tight text-accent sm:text-7xl">
-                    {first.nickname} <span className="text-highlight">&amp;</span> {second.nickname}
+            <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-8 py-8 text-center">
+                <RumahGadang className="w-24 text-gold" />
+                <p className="mt-3 text-xs tracking-[0.4em] text-gold uppercase">The Wedding of</p>
+                <h1 className="text-gold-gradient mt-1 font-script text-6xl leading-tight sm:text-7xl">
+                    {first.nickname} &amp; {second.nickname}
                 </h1>
-                <Ornament className="mt-2 w-40 text-ornament" />
+                <p className="mt-1 text-sm font-semibold tracking-[0.5em] text-muted uppercase">Menikah</p>
+                <Ornament className="mt-3 w-52 text-gold" />
+
+                <ArchFrame
+                    src={site.coverImage}
+                    alt=""
+                    sizes="16rem"
+                    preload
+                    flourish
+                    aspectClassName="aspect-4/5"
+                    className="mt-6 w-52 sm:w-60"
+                />
+
                 {firstEvent && (
-                    <p className="mt-3 font-serif text-lg tracking-[0.25em] text-highlight lining-nums tabular-nums">
-                        {formatShortDate(firstEvent.start, site.timezoneLabel)}
-                    </p>
+                    <p className="mt-5 font-serif text-xl font-semibold">{formatDate(firstEvent.start, site.timezoneLabel)}</p>
                 )}
 
-                <div className="mt-8 w-full border-y border-border py-5">
-                    <p className="text-xs tracking-[0.15em] text-muted">{site.coverGreeting}</p>
-                    <p className="mt-2 font-serif text-2xl font-medium">{guestName ?? "Tamu Undangan"}</p>
+                <div className="mt-5 w-full max-w-xs">
+                    <p className="text-base text-muted italic">{site.coverGreeting}</p>
+                    <p className="mt-1 font-serif text-2xl font-semibold text-gold">{guestName ?? "Tamu Undangan"}</p>
                 </div>
 
                 <button
                     type="button"
                     onClick={onOpen}
-                    className="mt-8 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-[11px] font-medium tracking-[0.2em] text-accent-foreground uppercase shadow-lg shadow-black/10 transition hover:opacity-90"
+                    className="bg-gold-gradient mt-6 inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-bold tracking-[0.18em] text-maroon-dark uppercase shadow-lg shadow-black/40 transition hover:brightness-110"
                 >
                     <MailOpen className="size-4" aria-hidden="true" />
                     {site.coverButtonLabel}
                 </button>
-                <p className="mt-4 text-[11px] text-muted">Mohon maaf bila ada kesalahan penulisan nama dan gelar</p>
+                <p className="mt-3 text-xs text-muted">Mohon maaf bila ada kesalahan penulisan nama dan gelar</p>
             </div>
+
+            <PucukRebungBorder flip className="shrink-0" />
         </motion.section>
     );
 }
