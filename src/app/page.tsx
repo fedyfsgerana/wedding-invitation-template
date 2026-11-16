@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { InvitationShell } from "@/components/InvitationShell";
@@ -7,13 +8,15 @@ import { findGuestBySlug } from "@/lib/sheets";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-async function resolveGuest(slug: string): Promise<InvitedGuest | null> {
+type GuestLookup = { status: "found"; guest: InvitedGuest } | { status: "missing" } | { status: "unavailable" };
+
+async function lookupGuest(slug: string): Promise<GuestLookup> {
   try {
     const guest = await findGuestBySlug(slug);
-    if (!guest) return null;
-    return { slug: guest.slug, name: guest.name, quota: guest.quota };
+    if (!guest) return { status: "missing" };
+    return { status: "found", guest: { slug: guest.slug, name: guest.name, quota: guest.quota } };
   } catch {
-    return null;
+    return { status: "unavailable" };
   }
 }
 
@@ -21,8 +24,12 @@ async function Invitation({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const { to } = await searchParams;
   const slug = typeof to === "string" ? to.trim() : "";
-  const guest = slug ? await resolveGuest(slug) : null;
-  return <InvitationShell guest={guest} />;
+  if (!slug) notFound();
+
+  const lookup = await lookupGuest(slug);
+  if (lookup.status === "missing") notFound();
+
+  return <InvitationShell guest={lookup.status === "found" ? lookup.guest : null} />;
 }
 
 export default function HomePage({ searchParams }: { searchParams: SearchParams }) {
