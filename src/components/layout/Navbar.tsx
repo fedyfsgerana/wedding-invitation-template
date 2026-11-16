@@ -32,9 +32,9 @@ export function Navbar() {
     return (
         <nav
             aria-label="Navigasi undangan"
-            className="fixed inset-x-0 bottom-4 z-40 mx-auto w-fit rounded-full border border-gold/60 bg-maroon-dark/90 p-1.5 shadow-lg shadow-black/40 backdrop-blur-md"
+            className="fixed inset-x-0 bottom-3 z-40 mx-auto w-fit max-w-[calc(100%-1rem)] rounded-full border border-gold/60 bg-maroon-dark/90 p-1 shadow-lg shadow-black/40 backdrop-blur-md"
         >
-            <ul className="flex items-center gap-0.5">
+            <ul className="flex items-center">
                 {navItems.map(({ id, label, icon: Icon }) => {
                     const active = activeId === id;
                     return (
@@ -42,7 +42,7 @@ export function Navbar() {
                             <a
                                 href={`#${id}`}
                                 aria-current={active ? "true" : undefined}
-                                className={`flex flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors ${active ? "bg-gold-gradient text-maroon-dark" : "text-gold/80 hover:text-gold"
+                                className={`flex w-14 flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] font-semibold transition-colors sm:w-16 sm:text-[11px] ${active ? "bg-gold-gradient text-maroon-dark" : "text-gold/80 hover:text-gold"
                                     }`}
                             >
                                 <Icon className="size-4" aria-hidden="true" />

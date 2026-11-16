@@ -26,21 +26,21 @@ export function HeroSection() {
             <div className="px-6 pt-14 pb-20">
                 <Reveal>
                     {site.openingGreeting && <p className="font-serif text-lg text-muted italic">{site.openingGreeting}</p>}
-                    <RumahGadang className="mx-auto mt-6 w-28 text-gold" />
-                    <p className="mt-4 text-xs tracking-[0.4em] text-gold uppercase">The Wedding of</p>
+                    <p className="mt-6 text-xs tracking-[0.4em] text-gold uppercase">The Wedding of</p>
                     <h1 className="text-gold-gradient mt-1 font-script text-7xl leading-tight sm:text-8xl">
                         {first.nickname} &amp; {second.nickname}
                     </h1>
                     <Ornament className="mx-auto mt-3 w-56 text-gold" />
                 </Reveal>
 
-                <motion.div className="mx-auto mt-10 w-64 sm:w-80" style={reduceMotion ? undefined : { y: photoY }}>
+                <motion.div className="mx-auto mt-12 w-64 sm:w-80" style={reduceMotion ? undefined : { y: photoY }}>
                     <ArchFrame
                         src={site.heroImage ?? site.coverImage}
                         alt={`${first.nickname} dan ${second.nickname}`}
                         sizes="20rem"
                         flourish
                         aspectClassName="aspect-4/5"
+                        below={<RumahGadang className="w-28 text-gold" />}
                     />
                 </motion.div>
 

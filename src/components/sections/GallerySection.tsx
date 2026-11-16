@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { ArchFrame } from "@/components/ui/ArchFrame";
-import { Reveal } from "@/components/ui/Reveal";
+import { PucukRebungBorder } from "@/components/ui/Ornament";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { weddingData } from "@/lib/weddingData";
 
@@ -54,24 +54,31 @@ export function GallerySection() {
     };
 
     return (
-        <section id="galeri" className="px-4 py-20 sm:px-6 sm:py-24">
-            <SectionTitle title="Gallery" icon={<Images className="size-5" aria-hidden="true" />} />
-            <ul className="mx-auto grid max-w-3xl grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 sm:gap-x-7">
-                {gallery.map((image, index) => (
-                    <li key={image.src}>
-                        <Reveal delay={(index % 3) * 0.08}>
+        <section id="galeri" className="bg-maroon-dark/25">
+            <PucukRebungBorder />
+            <div className="px-4 py-16 sm:px-6 sm:py-20">
+                <SectionTitle title="Gallery" icon={<Images className="size-5" aria-hidden="true" />} />
+                <ul className="mx-auto grid max-w-3xl grid-cols-2 gap-x-6 gap-y-9 pb-10 sm:grid-cols-3 sm:gap-x-8">
+                    {gallery.map((image, index) => (
+                        <li key={image.src} className="even:translate-y-8 sm:even:translate-y-0 sm:nth-[3n+2]:translate-y-10">
                             <button
                                 type="button"
                                 onClick={() => setActiveIndex(index)}
                                 aria-label={`Buka ${image.alt}`}
-                                className="block w-full transition hover:-translate-y-1"
+                                className="block w-full transition duration-500 hover:-translate-y-1.5"
                             >
-                                <ArchFrame src={image.src} alt={image.alt} sizes="(min-width: 640px) 15rem, 45vw" />
+                                <ArchFrame
+                                    src={image.src}
+                                    alt={image.alt}
+                                    sizes="(min-width: 640px) 15rem, 45vw"
+                                    delay={(index % 3) * 0.12}
+                                />
                             </button>
-                        </Reveal>
-                    </li>
-                ))}
-            </ul>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+            <PucukRebungBorder flip />
 
             <AnimatePresence>
                 {activeImage && activeIndex !== null && (

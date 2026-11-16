@@ -13,16 +13,14 @@ export function ClosingSection() {
     return (
         <section id="penutup" className="text-center">
             <div className="px-6 pt-20 pb-32">
-                <Reveal>
-                    <ArchFrame
-                        src={site.heroImage ?? site.coverImage}
-                        alt={`${first.nickname} dan ${second.nickname}`}
-                        sizes="16rem"
-                        flourish
-                        aspectClassName="aspect-4/5"
-                        className="mx-auto w-52 sm:w-60"
-                    />
-                </Reveal>
+                <ArchFrame
+                    src={site.heroImage ?? site.coverImage}
+                    alt={`${first.nickname} dan ${second.nickname}`}
+                    sizes="16rem"
+                    flourish
+                    aspectClassName="aspect-4/5"
+                    className="mx-auto w-52 sm:w-60"
+                />
 
                 <Reveal className="mx-auto mt-10 max-w-md">
                     <p className="text-gold-gradient font-script text-6xl leading-tight">Terima Kasih</p>
