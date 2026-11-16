@@ -7,25 +7,26 @@ export function AgendaSection() {
     if (agenda.length === 0) return null;
 
     return (
-        <section id="agenda" className="bg-accent-soft/40 px-6 py-20">
-            <SectionTitle eyebrow="Rangkaian acara" title="Agenda" />
-            <Reveal className="mx-auto max-w-md rounded-3xl border border-border bg-surface p-6 shadow-sm">
-                <ol className="divide-y divide-border">
+        <section id="agenda" className="px-6 py-24 sm:px-10 sm:py-32">
+            <SectionTitle index="05" eyebrow="Rundown" title="Susunan acara" />
+            <Reveal className="mx-auto max-w-3xl">
+                <ol className="border-t border-foreground">
                     {agenda.map((item, index) => (
-                        <li key={`${item.time}-${index}`} className="flex gap-5 py-4 first:pt-0 last:pb-0">
-                            <p className="w-16 shrink-0 font-serif text-xl font-semibold text-accent tabular-nums">
-                                {item.time}
-                                <span className="block font-sans text-[10px] font-medium tracking-widest text-muted">
-                                    {site.timezoneLabel}
-                                </span>
-                            </p>
+                        <li
+                            key={`${item.time}-${index}`}
+                            className="grid grid-cols-[5.5rem_1fr] gap-6 border-b border-border py-6 sm:grid-cols-[8rem_1fr]"
+                        >
+                            <p className="font-serif text-3xl leading-none tabular-nums sm:text-4xl">{item.time}</p>
                             <div>
-                                <h3 className="font-semibold">{item.title}</h3>
-                                {item.description && <p className="mt-0.5 text-sm text-muted">{item.description}</p>}
+                                <h3 className="text-base font-medium sm:text-lg">{item.title}</h3>
+                                {item.description && <p className="mt-1 text-sm text-muted">{item.description}</p>}
                             </div>
                         </li>
                     ))}
                 </ol>
+                <p className="mt-4 text-right text-[11px] tracking-[0.35em] text-muted uppercase">
+                    Waktu dalam {site.timezoneLabel}
+                </p>
             </Reveal>
         </section>
     );

@@ -1,22 +1,24 @@
 import { Reveal } from "@/components/ui/Reveal";
 
 type SectionTitleProps = {
+    index?: string;
     eyebrow?: string;
     title: string;
     subtitle?: string;
 };
 
-export function SectionTitle({ eyebrow, title, subtitle }: SectionTitleProps) {
+export function SectionTitle({ index, eyebrow, title, subtitle }: SectionTitleProps) {
     return (
-        <Reveal className="mb-10 text-center">
-            {eyebrow && <p className="font-script text-2xl text-accent">{eyebrow}</p>}
-            <h2 className="mt-1 font-serif text-3xl font-semibold tracking-wide sm:text-4xl">{title}</h2>
-            <div className="mx-auto mt-4 flex items-center justify-center gap-3" aria-hidden="true">
-                <span className="h-px w-12 bg-accent/50" />
-                <span className="size-1.5 rotate-45 bg-accent" />
-                <span className="h-px w-12 bg-accent/50" />
-            </div>
-            {subtitle && <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted">{subtitle}</p>}
+        <Reveal className="mx-auto mb-14 max-w-2xl text-center">
+            {(index || eyebrow) && (
+                <p className="flex items-center justify-center gap-3 text-[11px] font-medium tracking-[0.35em] text-muted uppercase">
+                    {index && <span className="tabular-nums">{index}</span>}
+                    {index && eyebrow && <span className="h-px w-6 bg-border" aria-hidden="true" />}
+                    {eyebrow && <span>{eyebrow}</span>}
+                </p>
+            )}
+            <h2 className="mt-5 font-serif text-5xl leading-[1.05] tracking-tight sm:text-6xl">{title}</h2>
+            {subtitle && <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-muted">{subtitle}</p>}
         </Reveal>
     );
 }

@@ -4,7 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { FloatingControls } from "@/components/layout/FloatingControls";
-import { FloatingPetals } from "@/components/layout/FloatingPetals";
+import { GrainOverlay } from "@/components/layout/GrainOverlay";
 import { Navbar } from "@/components/layout/Navbar";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
 import { useAudio } from "@/components/providers/AudioProvider";
@@ -42,6 +42,8 @@ export function InvitationShell({ guest }: { guest: InvitedGuest | null }) {
 
     return (
         <>
+            <GrainOverlay />
+
             <AnimatePresence>
                 {!opened && <CoverSection key="cover" guestName={guest?.name ?? null} onOpen={handleOpen} />}
             </AnimatePresence>
@@ -62,7 +64,6 @@ export function InvitationShell({ guest }: { guest: InvitedGuest | null }) {
             {opened && (
                 <>
                     <ScrollProgress />
-                    <FloatingPetals />
                     <FloatingControls />
                     <BackToTop />
                     <Navbar />

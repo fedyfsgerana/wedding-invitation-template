@@ -1,7 +1,8 @@
 "use client";
 
 import { Check, Copy, Plus, Search, Send, Trash2, Undo2 } from "lucide-react";
-import { useMemo, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { useMemo, useState, type Dispatch, type SetStateAction, type SubmitEvent } from "react";
+import { copyText } from "@/lib/clipboard";
 import { guestLink } from "@/lib/format";
 import type { Guest } from "@/types";
 import { badgeClasses, cardClass, fieldClass, ghostButtonClass, primaryButtonClass } from "./ui";
@@ -12,23 +13,6 @@ type GuestPanelProps = {
     guests: Guest[];
     setGuests: Dispatch<SetStateAction<Guest[]>>;
 };
-
-async function copyText(text: string) {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch {
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        const copied = document.execCommand("copy");
-        document.body.removeChild(textarea);
-        return copied;
-    }
-}
 
 export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     const [name, setName] = useState("");
@@ -48,7 +32,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
         });
     }, [guests, query, filter]);
 
-    async function handleAdd(event: FormEvent<HTMLFormElement>) {
+    async function handleAdd(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         setAdding(true);
         setFeedback("");
@@ -76,7 +60,10 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
 
     async function handleCopy(guest: Guest) {
         const copied = await copyText(guestLink(guest.slug));
-        if (!copied) return;
+        if (!copied) {
+            setFeedback("Gagal menyalin link. Salin manual dari daftar.");
+            return;
+        }
         setCopiedId(guest.id);
         setTimeout(() => setCopiedId((current) => (current === guest.id ? null : current)), 2000);
     }

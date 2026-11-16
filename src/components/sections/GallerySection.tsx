@@ -1,15 +1,21 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { weddingData } from "@/lib/weddingData";
 
+const tileLayouts = ["col-span-2 row-span-2", "", "", "row-span-2", "", "col-span-2 md:col-span-1"];
+
 const controlClass =
-    "absolute z-10 flex size-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/25";
+    "flex size-12 items-center justify-center rounded-full border border-white/30 text-white transition hover:bg-white hover:text-black";
+
+function pad(value: number) {
+    return String(value).padStart(2, "0");
+}
 
 export function GallerySection() {
     const { gallery } = weddingData;
@@ -53,25 +59,28 @@ export function GallerySection() {
     };
 
     return (
-        <section id="galeri" className="px-6 py-20">
-            <SectionTitle eyebrow="Momen bahagia" title="Galeri" />
-            <ul className="mx-auto grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-3">
+        <section id="galeri" className="px-6 py-24 sm:px-10 sm:py-32">
+            <SectionTitle index="06" eyebrow="Galeri" title="Potret kebersamaan" />
+            <ul className="mx-auto grid max-w-5xl auto-rows-40 grid-flow-dense grid-cols-2 gap-2 sm:auto-rows-56 md:grid-cols-4 md:gap-3">
                 {gallery.map((image, index) => (
-                    <li key={image.src}>
-                        <Reveal delay={(index % 3) * 0.08}>
+                    <li key={image.src} className={tileLayouts[index % tileLayouts.length]}>
+                        <Reveal delay={(index % 4) * 0.06} className="h-full">
                             <button
                                 type="button"
                                 onClick={() => setActiveIndex(index)}
                                 aria-label={`Buka ${image.alt}`}
-                                className="group relative block aspect-square w-full overflow-hidden rounded-2xl border border-border bg-accent-soft"
+                                className="group relative block h-full w-full overflow-hidden rounded-sm bg-accent-soft"
                             >
                                 <Image
                                     src={image.src}
                                     alt={image.alt}
                                     fill
-                                    sizes="(min-width: 768px) 18rem, 50vw"
-                                    className="object-cover sepia-15 transition duration-500 group-hover:scale-105 group-hover:sepia-0"
+                                    sizes="(min-width: 768px) 32rem, 50vw"
+                                    className="object-cover grayscale transition duration-700 group-hover:scale-105 group-hover:grayscale-0"
                                 />
+                                <span className="absolute bottom-3 left-3 text-[11px] tracking-[0.3em] text-white opacity-0 transition group-hover:opacity-100 tabular-nums">
+                                    {pad(index + 1)}
+                                </span>
                             </button>
                         </Reveal>
                     </li>
@@ -84,48 +93,53 @@ export function GallerySection() {
                         role="dialog"
                         aria-modal="true"
                         aria-label={activeImage.alt}
-                        className="fixed inset-0 z-70 flex items-center justify-center bg-black/90 p-4"
+                        className="fixed inset-0 z-70 flex flex-col bg-black/95 text-white"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={close}
                     >
+                        <div className="flex items-center justify-between px-6 py-5">
+                            <p className="text-[11px] tracking-[0.35em] text-white/70 tabular-nums">
+                                {pad(activeIndex + 1)} / {pad(total)}
+                            </p>
+                            <button type="button" onClick={handleControl(close)} aria-label="Tutup" className={controlClass}>
+                                <X className="size-5" aria-hidden="true" />
+                            </button>
+                        </div>
+
                         <motion.div
                             key={activeImage.src}
-                            className="relative h-full max-h-[85svh] w-full max-w-3xl"
-                            initial={{ opacity: 0, scale: 0.96 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.25 }}
+                            className="relative mx-4 flex-1"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3 }}
                         >
                             <Image src={activeImage.src} alt={activeImage.alt} fill sizes="100vw" className="object-contain" />
                         </motion.div>
 
-                        <button type="button" onClick={handleControl(close)} aria-label="Tutup" className={`${controlClass} top-4 right-4`}>
-                            <X className="size-5" aria-hidden="true" />
-                        </button>
-                        {total > 1 && (
-                            <>
-                                <button
-                                    type="button"
-                                    onClick={handleControl(showPrevious)}
-                                    aria-label="Foto sebelumnya"
-                                    className={`${controlClass} top-1/2 left-3 -translate-y-1/2`}
-                                >
-                                    <ChevronLeft className="size-6" aria-hidden="true" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={handleControl(showNext)}
-                                    aria-label="Foto berikutnya"
-                                    className={`${controlClass} top-1/2 right-3 -translate-y-1/2`}
-                                >
-                                    <ChevronRight className="size-6" aria-hidden="true" />
-                                </button>
-                            </>
-                        )}
-                        <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-sm text-white/80 tabular-nums">
-                            {activeIndex + 1} / {total}
-                        </p>
+                        <div className="flex items-center justify-center gap-3 px-6 py-6">
+                            {total > 1 && (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={handleControl(showPrevious)}
+                                        aria-label="Foto sebelumnya"
+                                        className={controlClass}
+                                    >
+                                        <ArrowLeft className="size-5" aria-hidden="true" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={handleControl(showNext)}
+                                        aria-label="Foto berikutnya"
+                                        className={controlClass}
+                                    >
+                                        <ArrowRight className="size-5" aria-hidden="true" />
+                                    </button>
+                                </>
+                            )}
+                        </div>
                     </motion.div>
                 )}
             </AnimatePresence>

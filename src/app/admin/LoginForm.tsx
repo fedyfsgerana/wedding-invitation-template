@@ -2,7 +2,7 @@
 
 import { LockKeyhole } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { cardClass, fieldClass, primaryButtonClass } from "./ui";
 
 export function LoginForm() {
@@ -11,7 +11,7 @@ export function LoginForm() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         setLoading(true);
         setError("");

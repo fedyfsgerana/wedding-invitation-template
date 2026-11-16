@@ -5,14 +5,19 @@ export function QuoteSection() {
     const { quote } = weddingData;
 
     return (
-        <section id="kutipan" className="px-6 py-20">
-            <Reveal className="mx-auto max-w-xl rounded-3xl border border-border bg-surface px-6 py-10 text-center shadow-sm">
-                <p className="font-script text-5xl leading-none text-accent" aria-hidden="true">
-                    “
+        <section id="kutipan" className="bg-accent px-6 py-24 text-accent-foreground sm:px-10 sm:py-32">
+            <Reveal className="mx-auto max-w-3xl">
+                <p className="flex items-center gap-3 text-[11px] tracking-[0.35em] uppercase opacity-60">
+                    <span className="tabular-nums">01</span>
+                    <span className="h-px w-6 bg-current" aria-hidden="true" />
+                    <span>Pembuka</span>
                 </p>
-                <blockquote>
-                    <p className="font-serif text-lg leading-relaxed italic sm:text-xl">{quote.text}</p>
-                    <footer className="mt-5 text-sm font-semibold tracking-widest text-accent uppercase">{quote.source}</footer>
+                <blockquote className="mt-10">
+                    <p className="font-serif text-3xl leading-snug sm:text-5xl sm:leading-tight">“{quote.text}”</p>
+                    <footer className="mt-10 flex items-center gap-4 text-[11px] tracking-[0.35em] uppercase opacity-70">
+                        <span className="h-px w-10 bg-current" aria-hidden="true" />
+                        {quote.source}
+                    </footer>
                 </blockquote>
             </Reveal>
         </section>

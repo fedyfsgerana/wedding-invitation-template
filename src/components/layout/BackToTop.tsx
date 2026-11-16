@@ -17,9 +17,9 @@ export function BackToTop() {
                     exit={{ opacity: 0, y: 12 }}
                     onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                     aria-label="Kembali ke atas"
-                    className="fixed right-4 bottom-52 z-40 flex size-11 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg transition hover:scale-105"
+                    className="fixed right-4 bottom-24 z-40 flex size-10 items-center justify-center rounded-full bg-foreground text-background shadow-lg transition hover:opacity-85"
                 >
-                    <ArrowUp className="size-5" aria-hidden="true" />
+                    <ArrowUp className="size-4" aria-hidden="true" />
                 </motion.button>
             )}
         </AnimatePresence>
