@@ -33,7 +33,7 @@ export const weddingData: WeddingData = {
         initials: "P&N",
         timezoneLabel: "WIB",
         music: "/audio/tentang-dia.mp3",
-        musicStartSeconds: 33,
+        musicStartSeconds: 32,
         coverImage: "/images/cover.jpg",
         heroImage: "/images/hero.jpg",
         coverGreeting: "Dear",
