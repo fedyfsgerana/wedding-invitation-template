@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const publicPaths = new Set(["/", "/opengraph-image"]);
+const publicPaths = new Set(["/", "/opengraph-image", "/icon.svg"]);
 const notFoundPath = "/halaman-tidak-ditemukan";
 
 function parseSlugs(value: string | undefined) {
