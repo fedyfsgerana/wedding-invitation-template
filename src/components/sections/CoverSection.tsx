@@ -1,12 +1,10 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Heart, MailOpen } from "lucide-react";
+import { MailOpen } from "lucide-react";
 import Image from "next/image";
 import { useEffect } from "react";
-import { Ornament, PucukRebungBorder } from "@/components/ui/Ornament";
 import { getOrderedCouple } from "@/lib/couple";
-import { formatDate } from "@/lib/format";
 import { weddingData } from "@/lib/weddingData";
 
 type CoverSectionProps = {
@@ -16,18 +14,10 @@ type CoverSectionProps = {
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const corners = [
-    "-top-1.5 -left-1.5",
-    "-top-1.5 -right-1.5",
-    "-bottom-1.5 -left-1.5",
-    "-bottom-1.5 -right-1.5",
-];
-
-const nameShadow =
-    "[text-shadow:0_2px_4px_rgba(40,4,4,0.9),0_4px_18px_rgba(40,4,4,0.85),0_0_2px_rgba(40,4,4,0.9)]";
+const textShadow = "[text-shadow:0_1px_3px_rgba(40,4,4,0.9),0_2px_14px_rgba(40,4,4,0.8)]";
 
 export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
-    const { site, couple, events } = weddingData;
+    const { site, couple } = weddingData;
     const [first, second] = getOrderedCouple(couple);
     const reduceMotion = useReducedMotion();
 
@@ -59,7 +49,7 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
         reduceMotion
             ? {}
             : {
-                initial: { opacity: 0, y: 30 },
+                initial: { opacity: 0, y: 24 },
                 animate: { opacity: 1, y: 0 },
                 transition: { duration: 0.9, ease, delay },
             };
@@ -72,7 +62,7 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
         >
             <motion.div
                 className="absolute inset-0"
-                initial={reduceMotion ? false : { scale: 1.12 }}
+                initial={reduceMotion ? false : { scale: 1.1 }}
                 animate={{ scale: 1 }}
                 transition={{ duration: 6, ease: "easeOut" }}
             >
@@ -87,67 +77,38 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
             </motion.div>
 
             <div
-                className="absolute inset-x-0 top-0 h-[60%] bg-linear-to-b from-maroon-dark/95 via-maroon-dark/70 via-50% to-transparent"
+                className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-maroon-dark/80 to-transparent"
                 aria-hidden="true"
             />
             <div
-                className="absolute inset-x-0 bottom-0 h-[55%] bg-linear-to-t from-maroon-dark via-maroon-dark/70 via-40% to-transparent"
+                className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-maroon-dark/95 via-maroon-dark/60 to-transparent"
                 aria-hidden="true"
             />
 
-            <div className="absolute inset-x-0 top-0">
-                <PucukRebungBorder />
-            </div>
-
-            <div className="relative flex h-full flex-col items-center justify-between px-6 pt-[10svh] pb-[6svh]">
+            <div className="relative flex h-full flex-col items-center justify-between px-6 pt-[16svh] pb-[7svh]">
                 <motion.div {...rise(0.3)}>
-                    <p className="text-xs font-semibold tracking-[0.45em] text-gold uppercase [text-shadow:0_1px_6px_rgba(40,4,4,0.9)]">
+                    <p className={`text-sm font-semibold tracking-[0.4em] text-[#f8eedb] uppercase ${textShadow}`}>
                         The Wedding of
                     </p>
-                    <h1 className={`mt-3 font-script text-[#f3dc9a] ${nameShadow}`}>
+                    <h1 className={`mt-3 font-script text-[#f3dc9a] ${textShadow}`}>
                         <span className="block text-7xl leading-[0.95] sm:text-8xl">{first.nickname}</span>
                         <span className="block text-4xl leading-none sm:text-5xl">&amp;</span>
                         <span className="block text-7xl leading-[0.95] sm:text-8xl">{second.nickname}</span>
                     </h1>
-                    <Ornament className="mx-auto mt-4 w-44 text-gold drop-shadow-[0_1px_4px_rgba(40,4,4,0.9)]" />
-                    {events[0] && (
-                        <p className="mt-3 font-serif text-base font-semibold tracking-wide [text-shadow:0_1px_8px_rgba(40,4,4,0.95)]">
-                            {formatDate(events[0].start, site.timezoneLabel)}
-                        </p>
-                    )}
                 </motion.div>
 
-                <motion.div className="relative w-full max-w-xs" {...rise(0.7)}>
-                    <div className="relative border border-gold/70 bg-maroon-dark/60 p-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.45)] backdrop-blur-md">
-                        {corners.map((position) => (
-                            <span
-                                key={position}
-                                className={`absolute size-3 rotate-45 border border-gold bg-maroon-dark ${position}`}
-                                aria-hidden="true"
-                            />
-                        ))}
-                        <div className="border border-gold/35 px-5 pt-4 pb-5">
-                            <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.25em] text-gold uppercase">
-                                <Heart className="size-3 fill-current" aria-hidden="true" />
-                                Kepada Yth.
-                                <Heart className="size-3 fill-current" aria-hidden="true" />
-                            </p>
-                            <p className="mt-1 text-xs text-muted">Bapak/Ibu/Saudara/i</p>
-                            <p className="mt-2 line-clamp-2 font-serif text-xl leading-snug font-semibold">{guestName}</p>
-                            <Ornament className="mx-auto mt-2.5 w-32 text-gold" />
-                            <p className="mt-2 text-[10px] leading-snug text-muted italic">
-                                *Mohon maaf apabila ada kesalahan penulisan nama/gelar
-                            </p>
-                            <button
-                                type="button"
-                                onClick={handleOpen}
-                                className="bg-gold-gradient mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-xs font-semibold tracking-[0.2em] text-maroon-dark uppercase shadow-lg transition hover:brightness-110"
-                            >
-                                <MailOpen className="size-4" aria-hidden="true" />
-                                {site.coverButtonLabel}
-                            </button>
-                        </div>
-                    </div>
+                <motion.div className={`w-full max-w-sm ${textShadow}`} {...rise(0.7)}>
+                    <p className="text-sm text-[#f8eedb]">Kepada Yth. Bapak/Ibu/Saudara/i</p>
+                    <p className="mt-1 line-clamp-2 font-serif text-2xl leading-snug font-bold text-white">{guestName}</p>
+                    <p className="mt-1 text-xs text-[#f8eedb]/90">*Mohon maaf apabila ada kesalahan penulisan nama/gelar</p>
+                    <button
+                        type="button"
+                        onClick={handleOpen}
+                        className="bg-gold-gradient mt-6 inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold tracking-[0.15em] text-maroon-dark uppercase shadow-[0_6px_20px_rgba(0,0,0,0.4)] transition text-shadow-none hover:brightness-110"
+                    >
+                        <MailOpen className="size-4" aria-hidden="true" />
+                        {site.coverButtonLabel}
+                    </button>
                 </motion.div>
             </div>
         </motion.section>

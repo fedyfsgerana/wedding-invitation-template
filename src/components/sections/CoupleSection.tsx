@@ -1,15 +1,18 @@
 import { AtSign, Heart } from "lucide-react";
 import { ArchFrame } from "@/components/ui/ArchFrame";
+import { OrnateTitle, ScrollFlourish, SideVine } from "@/components/ui/Filigree";
 import { Ornament } from "@/components/ui/Ornament";
 import { Reveal } from "@/components/ui/Reveal";
-import { SectionTitle } from "@/components/ui/SectionTitle";
 import { getOrderedCouple } from "@/lib/couple";
 import { weddingData } from "@/lib/weddingData";
 import type { Person } from "@/types";
 
 function PersonSlide({ person, role }: { person: Person; role: string }) {
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center px-6 py-16 text-center">
+        <div className="relative flex min-h-svh flex-col items-center justify-center px-10 py-16 text-center">
+            <SideVine className="pointer-events-none absolute top-[18%] left-1 h-64 w-7 text-gold/70" />
+            <SideVine className="pointer-events-none absolute top-[18%] right-1 h-64 w-7 -scale-x-100 text-gold/70" />
+
             <Reveal>
                 <p className="flex items-center justify-center gap-2 text-sm font-semibold tracking-[0.35em] text-gold uppercase">
                     <Heart className="size-4 fill-current" aria-hidden="true" />
@@ -21,9 +24,9 @@ function PersonSlide({ person, role }: { person: Person; role: string }) {
             <ArchFrame
                 src={person.photo}
                 alt={person.fullName}
-                sizes="(min-width: 640px) 22rem, 80vw"
+                sizes="(min-width: 640px) 22rem, 75vw"
                 flourish
-                className="mt-10 w-72 sm:w-88"
+                className="mt-10 w-64 sm:w-80"
             />
 
             <Reveal delay={0.2} className="mt-10 flex flex-col items-center">
@@ -59,17 +62,18 @@ export function CoupleSection() {
     const roleOf = (person: Person) => (person === couple.groom ? "Mempelai Pria" : "Mempelai Wanita");
 
     return (
-        <section id="mempelai" className="pt-20">
-            <SectionTitle
+        <section id="mempelai" className="overflow-hidden pt-20">
+            <OrnateTitle
                 title="Mempelai"
-                icon={<Heart className="size-5 fill-current" aria-hidden="true" />}
                 subtitle="Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami."
             />
             <PersonSlide person={first} role={roleOf(first)} />
-            <Reveal className="flex justify-center" aria-hidden="true">
-                <span className="flex size-14 items-center justify-center rounded-full border border-gold/70 text-gold">
+            <Reveal className="flex items-center justify-center gap-3" aria-hidden="true">
+                <ScrollFlourish className="w-20 text-gold" />
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-full border border-gold/70 text-gold">
                     <Heart className="size-6 fill-current" />
                 </span>
+                <ScrollFlourish className="w-20 -scale-x-100 text-gold" />
             </Reveal>
             <PersonSlide person={second} role={roleOf(second)} />
         </section>

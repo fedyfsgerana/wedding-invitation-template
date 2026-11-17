@@ -1,12 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { ArchFrame } from "@/components/ui/ArchFrame";
+import { OrnateTitle } from "@/components/ui/Filigree";
 import { PucukRebungBorder } from "@/components/ui/Ornament";
-import { SectionTitle } from "@/components/ui/SectionTitle";
 import { weddingData } from "@/lib/weddingData";
 
 const controlClass =
@@ -57,8 +57,8 @@ export function GallerySection() {
         <section id="galeri" className="bg-maroon-dark/25">
             <PucukRebungBorder />
             <div className="px-4 py-16 sm:px-6 sm:py-20">
-                <SectionTitle title="Gallery" icon={<Images className="size-5" aria-hidden="true" />} />
-                <ul className="mx-auto grid max-w-3xl grid-cols-2 gap-x-6 gap-y-9 pb-10 sm:grid-cols-3 sm:gap-x-8">
+                <OrnateTitle title="Gallery" />
+                <ul className="mx-auto grid max-w-3xl grid-cols-2 gap-x-6 gap-y-10 pb-10 sm:grid-cols-3 sm:gap-x-8">
                     {gallery.map((image, index) => (
                         <li key={image.src} className="even:translate-y-8 sm:even:translate-y-0 sm:nth-[3n+2]:translate-y-10">
                             <button

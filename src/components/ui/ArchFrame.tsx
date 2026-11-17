@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { ScrollFlourish, SideVine } from "@/components/ui/Filigree";
 
 type ArchFrameProps = {
     src: string;
@@ -20,14 +21,30 @@ type ArchFrameProps = {
 const ease = [0.22, 1, 0.36, 1] as const;
 const duration = 0.8;
 
-const crownFlowers = [162, 138, 114, 90, 66, 42, 18].map((angle) => {
-    const radians = (angle * Math.PI) / 180;
-    return {
-        x: Number((50 + 46 * Math.cos(radians)).toFixed(2)),
-        y: Number((50 - 46 * Math.sin(radians)).toFixed(2)),
-        large: angle === 90,
-    };
-});
+function mihrabPath(inset: number, scale = 100) {
+    const size = (100 - inset * 2) / 100;
+    const point = (x: number, y: number) =>
+        `${(((inset + x * size) * scale) / 100).toFixed(4)} ${(((inset + y * size) * scale) / 100).toFixed(4)}`;
+    return [
+        `M${point(0, 100)}`,
+        `L${point(0, 30)}`,
+        `L${point(6, 30)}`,
+        `L${point(6, 24)}`,
+        `Q${point(6, 12)} ${point(28, 9)}`,
+        `Q${point(45, 6)} ${point(50, 0)}`,
+        `Q${point(55, 6)} ${point(72, 9)}`,
+        `Q${point(94, 12)} ${point(94, 24)}`,
+        `L${point(94, 30)}`,
+        `L${point(100, 30)}`,
+        `L${point(100, 100)}`,
+        "Z",
+    ].join("");
+}
+
+const clipShape = mihrabPath(0, 1);
+const outerLine = mihrabPath(0);
+const middleLine = mihrabPath(2.5);
+const innerLine = mihrabPath(4.5);
 
 const containerVariants: Variants = {
     hidden: { opacity: 0.3, y: 50, filter: "blur(8px)" },
@@ -39,11 +56,11 @@ const containerVariants: Variants = {
     }),
 };
 
-const frameVariants: Variants = {
-    hidden: { borderWidth: 1, boxShadow: "0 0 0px rgba(212, 175, 106, 0)" },
+const outlineVariants: Variants = {
+    hidden: { opacity: 0.35, filter: "drop-shadow(0 0 0px rgba(212, 175, 106, 0))" },
     visible: (delay: number) => ({
-        borderWidth: 2,
-        boxShadow: "0 0 32px rgba(212, 175, 106, 0.45)",
+        opacity: 1,
+        filter: "drop-shadow(0 0 6px rgba(212, 175, 106, 0.6))",
         transition: { duration, ease, delay },
     }),
 };
@@ -73,43 +90,15 @@ const finishVariants: Variants = {
     }),
 };
 
-function SideScroll({ className }: { className?: string }) {
+function CrownFlower() {
+    const petals = [0, 60, 120, 180, 240, 300];
     return (
-        <svg
-            viewBox="0 0 20 64"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-            aria-hidden="true"
-            className={className}
-        >
-            <path d="M16 2C6 10 6 22 14 28C6 34 6 46 16 54" />
-            <path d="M14 28C10 28 6 30 6 34C6 38 10 38 11 35" />
-            <path d="M14 28C10 28 6 26 6 22C6 18 10 18 11 21" />
-            <circle cx="16" cy="60" r="1.6" fill="currentColor" />
-            <circle cx="16" cy="2" r="1.6" fill="currentColor" />
-        </svg>
-    );
-}
-
-function FlowerCrown() {
-    return (
-        <svg viewBox="0 0 100 50" fill="currentColor" aria-hidden="true" className="h-full w-full overflow-visible">
-            <path d="M4 50A46 46 0 0 1 96 50" fill="none" stroke="currentColor" strokeWidth="0.4" strokeDasharray="1 2" />
-            {crownFlowers.map((flower) => {
-                const petal = flower.large ? 2.2 : 1.5;
-                const radius = flower.large ? 1.5 : 1.05;
-                return (
-                    <g key={`${flower.x}-${flower.y}`} transform={`translate(${flower.x} ${flower.y})`}>
-                        <circle cx="0" cy={-petal} r={radius} />
-                        <circle cx={petal} cy="0" r={radius} />
-                        <circle cx="0" cy={petal} r={radius} />
-                        <circle cx={-petal} cy="0" r={radius} />
-                        <circle cx="0" cy="0" r={radius * 0.75} fill="#4a0a0a" />
-                    </g>
-                );
-            })}
+        <svg viewBox="-10 -10 20 20" fill="currentColor" aria-hidden="true" className="size-6 shrink-0">
+            {petals.map((angle) => (
+                <ellipse key={angle} cx="0" cy="-5" rx="2.4" ry="4.4" transform={`rotate(${angle})`} />
+            ))}
+            <circle r="2.6" fill="#4a0a0a" />
+            <circle r="1.2" />
         </svg>
     );
 }
@@ -127,6 +116,8 @@ export function ArchFrame({
     delay = 0,
 }: ArchFrameProps) {
     const reduceMotion = useReducedMotion();
+    const rawId = useId();
+    const clipId = `mihrab-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
     const animation = reduceMotion
         ? { initial: false as const, animate: "visible" }
         : { initial: "hidden", whileInView: "visible", viewport: { once: true, margin: "-40px" } };
@@ -138,30 +129,36 @@ export function ArchFrame({
             custom={delay}
             {...animation}
         >
-            <div className="relative">
+            <div className={`relative ${aspectClassName}`}>
+                <svg width="0" height="0" className="absolute" aria-hidden="true">
+                    <defs>
+                        <clipPath id={clipId} clipPathUnits="objectBoundingBox">
+                            <path d={clipShape} />
+                        </clipPath>
+                    </defs>
+                </svg>
+
                 {flourish && (
                     <>
-                        <SideScroll className="absolute top-1/2 -left-5 h-16 w-5 -translate-y-1/2 text-gold" />
-                        <SideScroll className="absolute top-1/2 -right-5 h-16 w-5 -translate-y-1/2 -scale-x-100 text-gold" />
+                        <SideVine className="absolute top-[34%] -left-7 h-1/2 w-6 text-gold" />
+                        <SideVine className="absolute top-[34%] -right-7 h-1/2 w-6 -scale-x-100 text-gold" />
                     </>
                 )}
 
                 {crown && (
                     <motion.div
-                        className="pointer-events-none absolute -top-2.5 -left-2.5 z-10 aspect-2/1 w-[calc(100%+1.25rem)] text-gold"
+                        className="pointer-events-none absolute inset-x-[14%] -top-3 z-10 flex items-center justify-center text-gold"
                         variants={finishVariants}
                         custom={delay}
                     >
-                        <FlowerCrown />
+                        <ScrollFlourish className="w-full -scale-x-100" />
+                        <CrownFlower />
+                        <ScrollFlourish className="w-full" />
                     </motion.div>
                 )}
 
-                <motion.div
-                    className="rounded-t-full border-solid border-gold-dark p-1.5 transition-shadow duration-500 group-hover:shadow-[0_0_44px_rgba(212,175,106,0.6)]"
-                    variants={frameVariants}
-                    custom={delay}
-                >
-                    <div className={`relative overflow-hidden rounded-t-full border border-gold/70 bg-maroon-dark ${aspectClassName}`}>
+                <div className="absolute inset-[6%]" style={{ clipPath: `url(#${clipId})` }}>
+                    <div className="relative h-full w-full bg-maroon-dark">
                         <motion.div className="absolute inset-0" variants={maskVariants} custom={delay}>
                             <motion.div className="absolute inset-0" variants={zoomVariants} custom={delay}>
                                 <Image
@@ -179,7 +176,22 @@ export function ArchFrame({
                             />
                         </motion.div>
                     </div>
-                </motion.div>
+                </div>
+
+                <motion.svg
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    fill="none"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full overflow-visible text-gold"
+                    variants={outlineVariants}
+                    custom={delay}
+                >
+                    <path d={outerLine} strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
+                    <path d={middleLine} strokeWidth="0.8" vectorEffect="non-scaling-stroke" opacity="0.7" />
+                    <path d={innerLine} strokeWidth="0.8" vectorEffect="non-scaling-stroke" opacity="0.5" />
+                </motion.svg>
             </div>
 
             {below && (
