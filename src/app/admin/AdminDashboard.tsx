@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { Ornament } from "@/components/ui/Ornament";
 import { getCoupleTitle } from "@/lib/couple";
 import { ADMIN_IDLE_MINUTES } from "@/lib/limits";
 import { weddingData } from "@/lib/weddingData";
 import type { Guest, Wish } from "@/types";
+import { AdminLogo } from "./AdminLogo";
 import { useAdminApi, type AdminData, type ApiResult } from "./adminApi";
 import { GuestPanel } from "./GuestPanel";
-import { ghostButtonClass, labelClass, panelClass } from "./ui";
+import { dangerButtonClass, ghostButtonClass, labelClass, mutedClass, panelClass } from "./ui";
 import { WishPanel } from "./WishPanel";
 
 type Tab = "tamu" | "ucapan";
@@ -143,12 +145,12 @@ export function AdminDashboard() {
     const unsureCount = wishes.filter((wish) => wish.attendance === "ragu").length;
 
     const stats = [
-        { label: "Total tamu", value: guests.length, unit: "undangan" },
-        { label: "Terkirim", value: sentCount, unit: "undangan" },
-        { label: "Belum dikirim", value: guests.length - sentCount, unit: "undangan" },
-        { label: "Hadir", value: attendingPeople, unit: "orang" },
-        { label: "Tidak hadir", value: notAttendingCount, unit: "tamu" },
-        { label: "Masih ragu", value: unsureCount, unit: "tamu" },
+        { label: "Total tamu", value: guests.length, unit: "undangan", tone: "text-[#7a1a1a]" },
+        { label: "Terkirim", value: sentCount, unit: "undangan", tone: "text-[#1f6b35]" },
+        { label: "Belum dikirim", value: guests.length - sentCount, unit: "undangan", tone: "text-[#6b5a50]" },
+        { label: "Hadir", value: attendingPeople, unit: "orang", tone: "text-[#1f6b35]" },
+        { label: "Tidak hadir", value: notAttendingCount, unit: "tamu", tone: "text-[#a12a2a]" },
+        { label: "Masih ragu", value: unsureCount, unit: "tamu", tone: "text-[#8a6410]" },
     ];
 
     const tabs: { id: Tab; label: string; count: number }[] = [
@@ -157,50 +159,48 @@ export function AdminDashboard() {
     ];
 
     return (
-        <div className="mx-auto max-w-4xl space-y-5">
-            <header className={`${panelClass} flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between`}>
-                <div>
-                    <p className="font-script text-3xl leading-none text-highlight">Dashboard</p>
-                    <h1 className="mt-1 font-serif text-2xl font-medium tracking-[0.12em] uppercase">Admin Undangan</h1>
-                    <p className="mt-1 text-sm text-muted">{getCoupleTitle(weddingData.couple)}</p>
+        <div className="mx-auto max-w-4xl space-y-4">
+            <header className={`${panelClass} flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between`}>
+                <div className="flex items-center gap-4">
+                    <AdminLogo />
+                    <div>
+                        <h1 className="text-lg font-semibold sm:text-xl">Admin Undangan</h1>
+                        <p className={`text-sm ${mutedClass}`}>{getCoupleTitle(weddingData.couple)}</p>
+                        <Ornament className="mt-1.5 w-28 text-[#c9a24b]" />
+                    </div>
                 </div>
                 <div className="flex gap-2">
                     <button type="button" onClick={handleRefresh} disabled={loading} className={ghostButtonClass}>
-                        <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+                        <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
                         Muat ulang
                     </button>
-                    <button type="button" onClick={handleLogout} className={ghostButtonClass}>
-                        <LogOut className="size-3.5" aria-hidden="true" />
+                    <button type="button" onClick={handleLogout} className={dangerButtonClass}>
+                        <LogOut className="size-4" aria-hidden="true" />
                         Keluar
                     </button>
                 </div>
             </header>
 
             {loadFailed && (
-                <p className="rounded-2xl bg-surface px-4 py-3 text-center text-sm text-muted shadow-sm">
-                    {loadErrorMessage} Klik <span className="font-medium text-foreground">Muat ulang</span> untuk mencoba lagi.
+                <p className="rounded-xl border border-[#f0c4c4] bg-[#fdecec] px-4 py-3 text-center text-sm text-[#a12a2a]">
+                    {loadErrorMessage} Klik <span className="font-semibold">Muat ulang</span> untuk mencoba lagi.
                 </p>
             )}
 
-            <section
-                aria-label="Statistik"
-                className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-border/70 shadow-sm sm:grid-cols-3 lg:grid-cols-6"
-            >
+            <section aria-label="Statistik" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {stats.map((stat) => (
-                    <div key={stat.label} className="bg-surface px-5 py-4">
+                    <div key={stat.label} className={`${panelClass} px-4 py-3.5`}>
                         <p className={labelClass}>{stat.label}</p>
-                        <p className="mt-2 flex items-baseline gap-1.5">
-                            <span className="font-serif text-3xl leading-none font-medium text-highlight lining-nums tabular-nums">
-                                {loading ? "–" : stat.value}
-                            </span>
-                            <span className="text-[11px] text-muted">{stat.unit}</span>
+                        <p className="mt-1 flex items-baseline gap-1.5">
+                            <span className={`text-2xl font-semibold tabular-nums ${stat.tone}`}>{loading ? "–" : stat.value}</span>
+                            <span className={`text-xs ${mutedClass}`}>{stat.unit}</span>
                         </p>
                     </div>
                 ))}
             </section>
 
             <section className={panelClass}>
-                <div role="tablist" aria-label="Kelola data" className="flex gap-6 border-b border-border/70 px-6">
+                <div role="tablist" aria-label="Kelola data" className="flex gap-6 border-b border-[#e7dccf] px-5">
                     {tabs.map((tab) => {
                         const selected = activeTab === tab.id;
                         return (
@@ -210,12 +210,14 @@ export function AdminDashboard() {
                                 role="tab"
                                 aria-selected={selected}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`-mb-px flex items-center gap-2 border-b-2 py-4 text-[11px] font-medium tracking-[0.15em] uppercase transition ${selected ? "border-accent text-foreground" : "border-transparent text-muted hover:text-highlight"
+                                className={`-mb-px flex items-center gap-2 border-b-2 py-3.5 text-sm font-medium transition ${selected
+                                    ? "border-[#7a1a1a] text-[#7a1a1a]"
+                                    : "border-transparent text-[#6b5a55] hover:text-[#2b1a17]"
                                     }`}
                             >
                                 {tab.label}
                                 <span
-                                    className={`rounded-full px-2 py-0.5 text-[10px] tabular-nums ${selected ? "bg-accent text-accent-foreground" : "bg-sand text-muted"
+                                    className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${selected ? "bg-[#7a1a1a] text-white" : "bg-[#efe7dd] text-[#6b5a50]"
                                         }`}
                                 >
                                     {tab.count}
@@ -224,7 +226,7 @@ export function AdminDashboard() {
                         );
                     })}
                 </div>
-                <div className="p-5 sm:p-6">
+                <div className="p-4 sm:p-5">
                     {activeTab === "tamu" ? (
                         <GuestPanel guests={guests} setGuests={setGuests} />
                     ) : (

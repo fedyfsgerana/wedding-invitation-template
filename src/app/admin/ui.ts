@@ -1,26 +1,41 @@
-export const labelClass = "text-[11px] font-medium tracking-[0.15em] text-muted uppercase";
+export const adminFontStyle = {
+    fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+} as const;
+
+export const inkClass = "text-[#2b1a17]";
+
+export const mutedClass = "text-[#6b5a55]";
+
+export const labelClass = "text-xs font-medium text-[#6b5a55]";
 
 export const fieldClass =
-    "w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm transition placeholder:text-muted/70 focus:border-highlight focus:ring-2 focus:ring-highlight/20 focus:outline-none";
+    "w-full rounded-lg border border-[#d9cbbb] bg-white px-3.5 py-2.5 text-[15px] text-[#2b1a17] transition placeholder:text-[#9c8b85] focus:border-[#7a1a1a] focus:ring-2 focus:ring-[#7a1a1a]/15 focus:outline-none";
+
+export const nativeSelectClass = `${fieldClass} cursor-pointer appearance-none pr-10`;
 
 export const primaryButtonClass =
-    "inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-2.5 text-[11px] font-medium tracking-[0.15em] text-accent-foreground uppercase shadow-sm transition hover:opacity-90 disabled:opacity-60";
+    "inline-flex items-center justify-center gap-2 rounded-lg bg-[#7a1a1a] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5c1212] disabled:opacity-60";
+
+export const whatsappButtonClass =
+    "inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1f7a43] px-3 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#17633a] disabled:opacity-60";
 
 export const ghostButtonClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase transition hover:border-highlight hover:text-highlight disabled:opacity-50";
+    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d9cbbb] bg-white px-3 py-2 text-[13px] font-medium text-[#2b1a17] transition hover:bg-[#f5efe8] disabled:opacity-50";
 
 export const dangerButtonClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1.5 text-[11px] font-medium tracking-[0.08em] text-muted uppercase transition hover:border-foreground hover:text-foreground disabled:opacity-50";
+    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#f0c4c4] bg-white px-3 py-2 text-[13px] font-medium text-[#b42318] transition hover:bg-[#fdecec] disabled:opacity-50";
 
-export const panelClass = "rounded-3xl bg-surface shadow-sm";
+export const panelClass = "rounded-2xl border border-[#e7dccf] bg-white text-[#2b1a17] shadow-sm";
 
 export const avatarClass =
-    "flex size-10 shrink-0 items-center justify-center rounded-full bg-sand font-serif text-lg font-medium text-highlight";
+    "flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f3e6dc] text-base font-semibold text-[#7a1a1a]";
+
+export const badgeBaseClass = "rounded-full px-2.5 py-0.5 text-xs font-medium";
 
 export const badgeClasses = {
-    strong: "bg-accent text-accent-foreground",
-    soft: "bg-sand text-highlight",
-    outline: "border border-border text-muted",
+    sent: "bg-[#e3f1e4] text-[#1f6b35]",
+    pending: "bg-[#efe7dd] text-[#6b5a50]",
+    hadir: "bg-[#e3f1e4] text-[#1f6b35]",
+    tidakHadir: "bg-[#fbe4e4] text-[#a12a2a]",
+    ragu: "bg-[#fbf0d4] text-[#8a6410]",
 };
-
-export const badgeBaseClass = "rounded-full px-3 py-1 text-[10px] font-medium tracking-[0.08em] uppercase";

@@ -1,10 +1,9 @@
 "use client";
 
-import { Check, Copy, MessageCircle, Plus, Search, Send, Trash2, Undo2, X } from "lucide-react";
+import { Check, ChevronDown, Copy, MessageCircle, Plus, Search, Send, Trash2, Undo2, X } from "lucide-react";
 import { useMemo, useState, type Dispatch, type SetStateAction, type SubmitEvent } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
-import { Select } from "@/components/ui/Select";
 import { copyText } from "@/lib/clipboard";
 import { guestLink } from "@/lib/format";
 import { DEFAULT_GUEST_QUOTA, MAX_GUEST_NAME_LENGTH, MAX_GUEST_QUOTA } from "@/lib/limits";
@@ -13,13 +12,18 @@ import type { Guest } from "@/types";
 import { useAdminApi } from "./adminApi";
 import { Pagination } from "./Pagination";
 import {
+    avatarClass,
     badgeBaseClass,
     badgeClasses,
     dangerButtonClass,
     fieldClass,
     ghostButtonClass,
+    inkClass,
     labelClass,
+    mutedClass,
+    nativeSelectClass,
     primaryButtonClass,
+    whatsappButtonClass,
 } from "./ui";
 
 type Filter = "semua" | "terkirim" | "belum";
@@ -146,9 +150,10 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     }
 
     return (
-        <div className="space-y-5">
-            <form onSubmit={handleAdd} className="rounded-2xl bg-sand/60 p-4 sm:p-5">
-                <div className="grid gap-3 sm:grid-cols-[1fr_7.5rem_auto] sm:items-end">
+        <div className="space-y-4">
+            <form onSubmit={handleAdd} className="rounded-xl border border-[#e7dccf] bg-[#faf6f1] p-4">
+                <p className="text-[15px] font-semibold">Tambah tamu</p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_7rem_auto] sm:items-end">
                     <div>
                         <label htmlFor="guest-name" className={labelClass}>
                             Nama tamu
@@ -160,12 +165,12 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                             value={name}
                             onChange={(event) => setName(event.target.value)}
                             placeholder="Masukkan nama tamu"
-                            className={`mt-2 ${fieldClass} bg-surface`}
+                            className={`mt-1.5 ${fieldClass}`}
                         />
                     </div>
                     <div>
                         <label htmlFor="guest-quota" className={labelClass}>
-                            Kuota
+                            Kuota (orang)
                         </label>
                         <input
                             id="guest-quota"
@@ -176,29 +181,29 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                             value={quota || ""}
                             onChange={(event) => setQuota(Number(event.target.value))}
                             placeholder="Masukkan kuota"
-                            className={`mt-2 ${fieldClass} bg-surface`}
+                            className={`mt-1.5 ${fieldClass}`}
                         />
                     </div>
-                    <button type="submit" disabled={adding} className={`${primaryButtonClass} h-10.5`}>
+                    <button type="submit" disabled={adding} className={`${primaryButtonClass} h-11`}>
                         <Plus className="size-4" aria-hidden="true" />
                         {adding ? "Menyimpan..." : "Tambah"}
                     </button>
                 </div>
-                <p className="mt-2 text-[11px] text-muted">
+                <p className={`mt-2 text-xs ${mutedClass}`}>
                     Kuota adalah jumlah orang maksimal yang bisa dikonfirmasi lewat satu link, 1 sampai {MAX_GUEST_QUOTA} orang.
                 </p>
             </form>
 
-            <div className="grid gap-3 sm:grid-cols-[1fr_13rem]">
+            <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
                 <div className="relative">
                     <Search
-                        className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted"
+                        className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6b5a55]"
                         aria-hidden="true"
                     />
                     <input
                         type="search"
                         aria-label="Cari nama atau link tamu"
-                        placeholder="Masukkan nama atau link tamu"
+                        placeholder="Cari nama atau link tamu"
                         value={query}
                         onChange={(event) => handleQueryChange(event.target.value)}
                         className={`${fieldClass} pr-10 pl-10 [&::-webkit-search-cancel-button]:hidden`}
@@ -208,31 +213,38 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                             type="button"
                             onClick={() => handleQueryChange("")}
                             aria-label="Hapus pencarian"
-                            className="absolute top-1/2 right-3 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:bg-sand hover:text-foreground"
+                            className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-[#6b5a55] transition hover:bg-[#f5efe8] hover:text-[#2b1a17]"
                         >
-                            <X className="size-3.5" aria-hidden="true" />
+                            <X className="size-4" aria-hidden="true" />
                         </button>
                     )}
                 </div>
-                <Select
-                    aria-label="Filter status kirim"
-                    value={filter}
-                    onChange={(event) => handleFilterChange(event.target.value as Filter)}
-                >
-                    <option value="semua">Semua status ({guests.length})</option>
-                    <option value="belum">Belum dikirim ({guests.length - sentCount})</option>
-                    <option value="terkirim">Sudah dikirim ({sentCount})</option>
-                </Select>
+                <div className="relative">
+                    <select
+                        aria-label="Filter status kirim"
+                        value={filter}
+                        onChange={(event) => handleFilterChange(event.target.value as Filter)}
+                        className={nativeSelectClass}
+                    >
+                        <option value="semua">Semua status ({guests.length})</option>
+                        <option value="belum">Belum dikirim ({guests.length - sentCount})</option>
+                        <option value="terkirim">Sudah dikirim ({sentCount})</option>
+                    </select>
+                    <ChevronDown
+                        className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-[#6b5a55]"
+                        aria-hidden="true"
+                    />
+                </div>
             </div>
 
-            <p className="text-xs text-muted">
+            <p className={`text-[13px] ${mutedClass}`}>
                 {filteredGuests.length === 0
                     ? `0 dari ${guests.length} tamu`
                     : `Menampilkan ${firstIndex}–${lastIndex} dari ${filteredGuests.length} tamu`}
             </p>
 
             {pageGuests.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-border py-10 text-center text-sm text-muted">
+                <p className={`rounded-xl border border-dashed border-[#d9cbbb] py-10 text-center text-sm ${mutedClass}`}>
                     {guests.length === 0 ? "Belum ada tamu." : "Tidak ada tamu yang cocok dengan pencarian."}
                 </p>
             ) : (
@@ -243,25 +255,30 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                         return (
                             <li
                                 key={guest.id}
-                                className={`flex flex-col gap-3 rounded-2xl border px-4 py-3.5 transition md:flex-row md:items-center ${guest.sent ? "border-transparent bg-sand/70" : "border-border/70 bg-surface"
+                                className={`flex flex-col gap-3 rounded-xl border px-4 py-3 transition md:flex-row md:items-center ${guest.sent ? "border-[#cfe6d3] bg-[#f3faf4]" : "border-[#e7dccf] bg-white"
                                     }`}
                             >
                                 <div className="flex min-w-0 flex-1 items-center gap-3">
-                                    <span
-                                        className={`flex size-10 shrink-0 items-center justify-center rounded-full font-serif text-lg font-medium ${guest.sent ? "bg-accent text-accent-foreground" : "bg-sand text-highlight"
-                                            }`}
-                                        aria-hidden="true"
-                                    >
-                                        {guest.sent ? <Check className="size-4.5" /> : guest.name.charAt(0).toUpperCase()}
-                                    </span>
+                                    {guest.sent ? (
+                                        <span
+                                            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#1f7a43] text-white"
+                                            aria-hidden="true"
+                                        >
+                                            <Check className="size-4.5" />
+                                        </span>
+                                    ) : (
+                                        <span className={avatarClass} aria-hidden="true">
+                                            {guest.name.charAt(0).toUpperCase()}
+                                        </span>
+                                    )}
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <p className="truncate font-medium">{guest.name}</p>
-                                            <span className={`${badgeBaseClass} ${guest.sent ? badgeClasses.strong : badgeClasses.outline}`}>
+                                            <p className={`truncate text-[15px] font-semibold ${inkClass}`}>{guest.name}</p>
+                                            <span className={`${badgeBaseClass} ${guest.sent ? badgeClasses.sent : badgeClasses.pending}`}>
                                                 {guest.sent ? "Terkirim" : "Belum dikirim"}
                                             </span>
                                         </div>
-                                        <p className="mt-0.5 truncate text-xs text-muted">
+                                        <p className={`mt-0.5 truncate text-[13px] ${mutedClass}`}>
                                             {guest.quota} orang · /?to={guest.slug}
                                         </p>
                                     </div>
@@ -271,13 +288,13 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                                         type="button"
                                         disabled={busy}
                                         onClick={() => handleShare(guest)}
-                                        className={guest.sent ? ghostButtonClass : `${primaryButtonClass} px-3.5 py-1.5`}
+                                        className={guest.sent ? ghostButtonClass : whatsappButtonClass}
                                     >
-                                        <MessageCircle className="size-3.5" aria-hidden="true" />
+                                        <MessageCircle className="size-4" aria-hidden="true" />
                                         {guest.sent ? "Kirim ulang" : "WhatsApp"}
                                     </button>
                                     <button type="button" onClick={() => handleCopy(guest)} className={ghostButtonClass}>
-                                        {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+                                        {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                                         {copied ? "Tersalin" : "Salin link"}
                                     </button>
                                     <button
@@ -288,9 +305,9 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                                         className={ghostButtonClass}
                                     >
                                         {guest.sent ? (
-                                            <Undo2 className="size-3.5" aria-hidden="true" />
+                                            <Undo2 className="size-4" aria-hidden="true" />
                                         ) : (
-                                            <Send className="size-3.5" aria-hidden="true" />
+                                            <Send className="size-4" aria-hidden="true" />
                                         )}
                                         <span className="hidden sm:inline">{guest.sent ? "Batal" : "Tandai"}</span>
                                     </button>
@@ -301,7 +318,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                                         aria-label={`Hapus ${guest.name}`}
                                         className={dangerButtonClass}
                                     >
-                                        <Trash2 className="size-3.5" aria-hidden="true" />
+                                        <Trash2 className="size-4" aria-hidden="true" />
                                     </button>
                                 </div>
                             </li>

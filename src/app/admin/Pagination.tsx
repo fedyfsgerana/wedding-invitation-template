@@ -23,14 +23,14 @@ function getPageItems(page: number, totalPages: number): PageItem[] {
 }
 
 const navButtonClass =
-    "flex size-9 items-center justify-center rounded-full border border-border bg-surface text-muted transition hover:border-highlight hover:text-highlight disabled:pointer-events-none disabled:opacity-40";
+    "flex size-9 items-center justify-center rounded-lg border border-[#d9cbbb] bg-white text-[#2b1a17] transition hover:bg-[#f5efe8] disabled:pointer-events-none disabled:opacity-40";
 
 export function Pagination({ page, totalPages, onChange }: PaginationProps) {
     if (totalPages <= 1) return null;
 
     return (
         <nav aria-label="Navigasi halaman" className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-            <p className="text-xs text-muted">
+            <p className="text-[13px] text-[#6b5a55]">
                 Halaman {page} dari {totalPages}
             </p>
             <div className="flex items-center gap-1.5">
@@ -45,7 +45,7 @@ export function Pagination({ page, totalPages, onChange }: PaginationProps) {
                 </button>
                 {getPageItems(page, totalPages).map((item, index) =>
                     item === "gap" ? (
-                        <span key={`gap-${index}`} className="px-1 text-sm text-muted" aria-hidden="true">
+                        <span key={`gap-${index}`} className="px-1 text-sm text-[#6b5a55]" aria-hidden="true">
                             …
                         </span>
                     ) : (
@@ -55,9 +55,9 @@ export function Pagination({ page, totalPages, onChange }: PaginationProps) {
                             onClick={() => onChange(item)}
                             aria-label={`Halaman ${item}`}
                             aria-current={item === page ? "page" : undefined}
-                            className={`flex size-9 items-center justify-center rounded-full text-sm tabular-nums transition ${item === page
-                                ? "bg-accent font-medium text-accent-foreground"
-                                : "text-muted hover:bg-sand hover:text-foreground"
+                            className={`flex size-9 items-center justify-center rounded-lg text-sm tabular-nums transition ${item === page
+                                ? "bg-[#7a1a1a] font-semibold text-white"
+                                : "text-[#2b1a17] hover:bg-[#f5efe8]"
                                 }`}
                         >
                             {item}
