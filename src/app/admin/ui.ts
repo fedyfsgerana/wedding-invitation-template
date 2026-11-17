@@ -13,17 +13,15 @@ export const fieldClass =
 
 export const nativeSelectClass = `${fieldClass} cursor-pointer appearance-none pr-10`;
 
-export const primaryButtonClass =
-    "inline-flex items-center justify-center gap-2 rounded-lg bg-[#7a1a1a] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5c1212] disabled:opacity-60";
+const pressClass = "transition active:scale-[0.97] disabled:cursor-not-allowed";
 
-export const whatsappButtonClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1f7a43] px-3 py-2 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#17633a] disabled:opacity-60";
+export const primaryButtonClass = `inline-flex items-center justify-center gap-2 rounded-lg bg-[#7a1a1a] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#5c1212] disabled:opacity-60 ${pressClass}`;
 
-export const ghostButtonClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d9cbbb] bg-white px-3 py-2 text-[13px] font-medium text-[#2b1a17] transition hover:bg-[#f5efe8] disabled:opacity-50";
+export const whatsappButtonClass = `inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1f7a43] px-3 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#17633a] disabled:opacity-60 ${pressClass}`;
 
-export const dangerButtonClass =
-    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#f0c4c4] bg-white px-3 py-2 text-[13px] font-medium text-[#b42318] transition hover:bg-[#fdecec] disabled:opacity-50";
+export const ghostButtonClass = `inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d9cbbb] bg-white px-3 py-2 text-[13px] font-medium text-[#2b1a17] hover:bg-[#f5efe8] disabled:opacity-50 ${pressClass}`;
+
+export const dangerButtonClass = `inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#f0c4c4] bg-white px-3 py-2 text-[13px] font-medium text-[#b42318] hover:bg-[#fdecec] disabled:opacity-50 ${pressClass}`;
 
 export const panelClass = "rounded-2xl border border-[#e7dccf] bg-white text-[#2b1a17] shadow-sm";
 

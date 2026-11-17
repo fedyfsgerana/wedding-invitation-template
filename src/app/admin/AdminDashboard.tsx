@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, RefreshCw } from "lucide-react";
+import { Loader2, LogOut, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
@@ -30,6 +30,7 @@ export function AdminDashboard() {
     const [guests, setGuests] = useState<Guest[]>([]);
     const [wishes, setWishes] = useState<Wish[]>([]);
     const [loading, setLoading] = useState(true);
+    const [loggingOut, setLoggingOut] = useState(false);
     const [loadFailed, setLoadFailed] = useState(false);
     const [activeTab, setActiveTab] = useState<Tab>("tamu");
 
@@ -112,6 +113,7 @@ export function AdminDashboard() {
     }, [api, router, toast]);
 
     function handleRefresh() {
+        if (loading) return;
         setLoading(true);
         api
             .load()
@@ -122,14 +124,17 @@ export function AdminDashboard() {
     }
 
     async function handleLogout() {
+        if (loggingOut) return;
         const confirmed = await confirm({
             title: "Keluar dari admin?",
             message: "Anda perlu memasukkan password lagi untuk masuk kembali.",
             confirmLabel: "Keluar",
         });
         if (!confirmed) return;
+        setLoggingOut(true);
         const result = await api.logout();
         if (!result.ok) {
+            setLoggingOut(false);
             toast.error(result.error);
             return;
         }
@@ -170,13 +175,29 @@ export function AdminDashboard() {
                     </div>
                 </div>
                 <div className="flex gap-2">
-                    <button type="button" onClick={handleRefresh} disabled={loading} className={ghostButtonClass}>
+                    <button
+                        type="button"
+                        onClick={handleRefresh}
+                        disabled={loading || loggingOut}
+                        aria-busy={loading}
+                        className={ghostButtonClass}
+                    >
                         <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
-                        Muat ulang
+                        {loading ? "Memuat..." : "Muat ulang"}
                     </button>
-                    <button type="button" onClick={handleLogout} className={dangerButtonClass}>
-                        <LogOut className="size-4" aria-hidden="true" />
-                        Keluar
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                        aria-busy={loggingOut}
+                        className={dangerButtonClass}
+                    >
+                        {loggingOut ? (
+                            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                            <LogOut className="size-4" aria-hidden="true" />
+                        )}
+                        {loggingOut ? "Keluar..." : "Keluar"}
                     </button>
                 </div>
             </header>
@@ -210,7 +231,7 @@ export function AdminDashboard() {
                                 role="tab"
                                 aria-selected={selected}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`-mb-px flex items-center gap-2 border-b-2 py-3.5 text-sm font-medium transition ${selected
+                                className={`-mb-px flex items-center gap-2 border-b-2 py-3.5 text-sm font-medium transition active:scale-[0.97] ${selected
                                     ? "border-[#7a1a1a] text-[#7a1a1a]"
                                     : "border-transparent text-[#6b5a55] hover:text-[#2b1a17]"
                                     }`}

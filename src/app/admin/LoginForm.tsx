@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -20,6 +20,7 @@ export function LoginForm() {
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (loading) return;
         setLoading(true);
         try {
             const response = await fetch("/api/admin/session", {
@@ -63,24 +64,34 @@ export function LoginForm() {
                             autoComplete="current-password"
                             required
                             autoFocus
+                            disabled={loading}
                             value={password}
                             onChange={(event) => setPassword(event.target.value)}
                             placeholder="Masukkan password"
-                            className={`${fieldClass} pr-11`}
+                            className={`${fieldClass} pr-11 disabled:opacity-60`}
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword((current) => !current)}
                             aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-                            className="absolute top-1/2 right-2.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-[#6b5a55] transition hover:bg-[#f5efe8] hover:text-[#2b1a17]"
+                            className="absolute top-1/2 right-2.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-[#6b5a55] transition hover:bg-[#f5efe8] hover:text-[#2b1a17] active:scale-95"
                         >
                             {showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
                         </button>
                     </div>
                 </div>
 
-                <button type="submit" disabled={loading} className={`${primaryButtonClass} relative mt-6 w-full py-3`}>
-                    <LogIn className="size-4" aria-hidden="true" />
+                <button
+                    type="submit"
+                    disabled={loading}
+                    aria-busy={loading}
+                    className={`${primaryButtonClass} relative mt-6 w-full py-3`}
+                >
+                    {loading ? (
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                        <LogIn className="size-4" aria-hidden="true" />
+                    )}
                     {loading ? "Memeriksa..." : "Masuk"}
                 </button>
             </form>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Send } from "lucide-react";
+import { Loader2, Send } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
 import Confetti from "react-confetti";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -34,7 +34,7 @@ const confettiColors = ["#d4af6a", "#c9a24b", "#fff8f0", "#6e1414", "#f3dca0"];
 const labelClass = "text-xs font-semibold tracking-[0.2em] text-gold uppercase";
 
 const fieldClass =
-    "mt-2 w-full rounded-sm border border-gold/50 bg-maroon-dark/60 px-4 py-3 text-base text-foreground transition placeholder:text-muted/70 focus:border-gold focus:ring-2 focus:ring-gold/30 focus:outline-none";
+    "mt-2 w-full rounded-sm border border-gold/50 bg-maroon-dark/60 px-4 py-3 text-base text-foreground transition placeholder:text-muted/70 focus:border-gold focus:ring-2 focus:ring-gold/30 focus:outline-none disabled:opacity-60";
 
 export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
     const toast = useToast();
@@ -107,14 +107,14 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
 
     return (
         <NotchedPanel>
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} aria-busy={sending} className="space-y-6">
                 <div className="text-center">
                     <p className="text-base leading-relaxed text-muted">Kehadiran Anda adalah sukacita bagi kami.</p>
                     <p className="mt-3 text-sm text-muted">Konfirmasi atas nama</p>
                     <p className="font-serif text-2xl font-semibold text-gold">{guest.name}</p>
                 </div>
 
-                <fieldset>
+                <fieldset disabled={sending}>
                     <legend className={labelClass}>Kehadiran</legend>
                     <div className="mt-2 grid grid-cols-3 gap-2">
                         {attendanceOptions.map((option) => {
@@ -122,7 +122,7 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                             return (
                                 <label
                                     key={option.value}
-                                    className={`cursor-pointer rounded-full border px-2 py-2.5 text-center text-sm font-semibold transition has-focus-visible:ring-2 has-focus-visible:ring-gold/40 ${selected
+                                    className={`cursor-pointer rounded-full border px-2 py-2.5 text-center text-sm font-semibold transition active:scale-95 has-focus-visible:ring-2 has-focus-visible:ring-gold/40 ${selected
                                         ? "bg-gold-gradient border-gold text-maroon-dark"
                                         : "border-gold/50 text-gold hover:border-gold"
                                         }`}
@@ -150,6 +150,7 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                         <Select
                             id="guest-count"
                             value={guestCount}
+                            disabled={sending}
                             onChange={(event) => setGuestCount(Number(event.target.value))}
                             wrapperClassName="mt-2 [&_svg]:text-gold"
                             className="rounded-sm border-gold/50 bg-maroon-dark/60 py-3 text-base focus:border-gold focus:ring-gold/30"
@@ -171,6 +172,7 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                         id="wish-message"
                         required
                         rows={3}
+                        disabled={sending}
                         maxLength={MAX_WISH_LENGTH}
                         value={message}
                         onChange={(event) => setMessage(event.target.value)}
@@ -189,10 +191,15 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                 <button
                     type="submit"
                     disabled={sending}
+                    aria-busy={sending}
                     style={{ clipPath: notch(10) }}
-                    className="bg-gold-gradient inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold tracking-[0.18em] text-maroon-dark uppercase transition hover:brightness-110 disabled:opacity-60"
+                    className="bg-gold-gradient inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold tracking-[0.18em] text-maroon-dark uppercase transition hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
                 >
-                    <Send className="size-4" aria-hidden="true" />
+                    {sending ? (
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                        <Send className="size-4" aria-hidden="true" />
+                    )}
                     {sending ? "Mengirim..." : "Konfirmasi Kehadiran"}
                 </button>
             </form>

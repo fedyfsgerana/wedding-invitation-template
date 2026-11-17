@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Copy, MessageCircle, Plus, Search, Send, Trash2, Undo2, X } from "lucide-react";
+import { Check, ChevronDown, Copy, Loader2, MessageCircle, Plus, Search, Send, Trash2, Undo2, X } from "lucide-react";
 import { useMemo, useState, type Dispatch, type SetStateAction, type SubmitEvent } from "react";
 import { useConfirm } from "@/components/providers/ConfirmProvider";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -28,12 +28,18 @@ import {
 
 type Filter = "semua" | "terkirim" | "belum";
 
+type BusyAction = "share" | "toggle" | "delete";
+
 type GuestPanelProps = {
     guests: Guest[];
     setGuests: Dispatch<SetStateAction<Guest[]>>;
 };
 
 const pageSize = 10;
+
+function Spinner() {
+    return <Loader2 className="size-4 animate-spin" aria-hidden="true" />;
+}
 
 export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     const toast = useToast();
@@ -45,7 +51,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
     const [query, setQuery] = useState("");
     const [filter, setFilter] = useState<Filter>("semua");
     const [page, setPage] = useState(1);
-    const [busyId, setBusyId] = useState<string | null>(null);
+    const [busy, setBusy] = useState<{ id: string; action: BusyAction } | null>(null);
     const [copiedId, setCopiedId] = useState<string | null>(null);
 
     const sentCount = guests.filter((guest) => guest.sent).length;
@@ -78,6 +84,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
 
     async function handleAdd(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (adding) return;
         setAdding(true);
         const result = await api.addGuest(name, quota);
         setAdding(false);
@@ -91,10 +98,10 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
         toast.success(`${result.data.name} berhasil ditambahkan`);
     }
 
-    async function updateSent(guest: Guest, sent: boolean, successMessage: string) {
-        setBusyId(guest.id);
+    async function updateSent(guest: Guest, sent: boolean, successMessage: string, action: BusyAction) {
+        setBusy({ id: guest.id, action });
         const result = await api.setGuestSent(guest.id, sent);
-        setBusyId(null);
+        setBusy(null);
         if (!result.ok) {
             toast.error(result.error);
             return;
@@ -109,7 +116,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
             toast.info(`WhatsApp dibuka untuk ${guest.name}`);
             return;
         }
-        await updateSent(guest, true, `Undangan ${guest.name} dibagikan dan ditandai terkirim`);
+        await updateSent(guest, true, `Undangan ${guest.name} dibagikan dan ditandai terkirim`, "share");
     }
 
     function handleToggleSent(guest: Guest) {
@@ -117,6 +124,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
             guest,
             !guest.sent,
             guest.sent ? `${guest.name} ditandai belum dikirim` : `${guest.name} ditandai terkirim`,
+            "toggle",
         );
     }
 
@@ -138,9 +146,9 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
             confirmLabel: "Hapus",
         });
         if (!confirmed) return;
-        setBusyId(guest.id);
+        setBusy({ id: guest.id, action: "delete" });
         const result = await api.deleteGuest(guest.id);
-        setBusyId(null);
+        setBusy(null);
         if (!result.ok) {
             toast.error(result.error);
             return;
@@ -161,11 +169,12 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                         <input
                             id="guest-name"
                             required
+                            disabled={adding}
                             maxLength={MAX_GUEST_NAME_LENGTH}
                             value={name}
                             onChange={(event) => setName(event.target.value)}
                             placeholder="Masukkan nama tamu"
-                            className={`mt-1.5 ${fieldClass}`}
+                            className={`mt-1.5 ${fieldClass} disabled:opacity-60`}
                         />
                     </div>
                     <div>
@@ -178,14 +187,15 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                             min={1}
                             max={MAX_GUEST_QUOTA}
                             required
+                            disabled={adding}
                             value={quota || ""}
                             onChange={(event) => setQuota(Number(event.target.value))}
                             placeholder="Masukkan kuota"
-                            className={`mt-1.5 ${fieldClass}`}
+                            className={`mt-1.5 ${fieldClass} disabled:opacity-60`}
                         />
                     </div>
-                    <button type="submit" disabled={adding} className={`${primaryButtonClass} h-11`}>
-                        <Plus className="size-4" aria-hidden="true" />
+                    <button type="submit" disabled={adding} aria-busy={adding} className={`${primaryButtonClass} h-11`}>
+                        {adding ? <Spinner /> : <Plus className="size-4" aria-hidden="true" />}
                         {adding ? "Menyimpan..." : "Tambah"}
                     </button>
                 </div>
@@ -213,7 +223,7 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                             type="button"
                             onClick={() => handleQueryChange("")}
                             aria-label="Hapus pencarian"
-                            className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-[#6b5a55] transition hover:bg-[#f5efe8] hover:text-[#2b1a17]"
+                            className="absolute top-1/2 right-2.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-[#6b5a55] transition hover:bg-[#f5efe8] hover:text-[#2b1a17] active:scale-95"
                         >
                             <X className="size-4" aria-hidden="true" />
                         </button>
@@ -250,13 +260,15 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
             ) : (
                 <ul className="space-y-2">
                     {pageGuests.map((guest) => {
-                        const busy = busyId === guest.id;
+                        const rowAction = busy && busy.id === guest.id ? busy.action : null;
+                        const rowBusy = rowAction !== null;
                         const copied = copiedId === guest.id;
                         return (
                             <li
                                 key={guest.id}
+                                aria-busy={rowBusy}
                                 className={`flex flex-col gap-3 rounded-xl border px-4 py-3 transition md:flex-row md:items-center ${guest.sent ? "border-[#cfe6d3] bg-[#f3faf4]" : "border-[#e7dccf] bg-white"
-                                    }`}
+                                    } ${rowBusy ? "opacity-80" : ""}`}
                             >
                                 <div className="flex min-w-0 flex-1 items-center gap-3">
                                     {guest.sent ? (
@@ -286,25 +298,32 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                                 <div className="flex flex-wrap gap-2 pl-13 md:pl-0">
                                     <button
                                         type="button"
-                                        disabled={busy}
+                                        disabled={rowBusy}
                                         onClick={() => handleShare(guest)}
                                         className={guest.sent ? ghostButtonClass : whatsappButtonClass}
                                     >
-                                        <MessageCircle className="size-4" aria-hidden="true" />
+                                        {rowAction === "share" ? <Spinner /> : <MessageCircle className="size-4" aria-hidden="true" />}
                                         {guest.sent ? "Kirim ulang" : "WhatsApp"}
                                     </button>
-                                    <button type="button" onClick={() => handleCopy(guest)} className={ghostButtonClass}>
+                                    <button
+                                        type="button"
+                                        disabled={rowBusy}
+                                        onClick={() => handleCopy(guest)}
+                                        className={ghostButtonClass}
+                                    >
                                         {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                                         {copied ? "Tersalin" : "Salin link"}
                                     </button>
                                     <button
                                         type="button"
-                                        disabled={busy}
+                                        disabled={rowBusy}
                                         onClick={() => handleToggleSent(guest)}
                                         aria-label={guest.sent ? `Tandai ${guest.name} belum dikirim` : `Tandai ${guest.name} terkirim`}
                                         className={ghostButtonClass}
                                     >
-                                        {guest.sent ? (
+                                        {rowAction === "toggle" ? (
+                                            <Spinner />
+                                        ) : guest.sent ? (
                                             <Undo2 className="size-4" aria-hidden="true" />
                                         ) : (
                                             <Send className="size-4" aria-hidden="true" />
@@ -313,12 +332,12 @@ export function GuestPanel({ guests, setGuests }: GuestPanelProps) {
                                     </button>
                                     <button
                                         type="button"
-                                        disabled={busy}
+                                        disabled={rowBusy}
                                         onClick={() => handleDelete(guest)}
                                         aria-label={`Hapus ${guest.name}`}
                                         className={dangerButtonClass}
                                     >
-                                        <Trash2 className="size-4" aria-hidden="true" />
+                                        {rowAction === "delete" ? <Spinner /> : <Trash2 className="size-4" aria-hidden="true" />}
                                     </button>
                                 </div>
                             </li>

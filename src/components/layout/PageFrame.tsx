@@ -9,9 +9,6 @@ const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
 
 const frameStyles = `
-html, body {
-  overscroll-behavior: none;
-}
 body {
   position: relative;
 }
