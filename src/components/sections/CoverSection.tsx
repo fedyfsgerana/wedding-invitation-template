@@ -23,20 +23,17 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
     const displayName = guestName?.trim() || "Tamu Undangan";
 
     useEffect(() => {
-        const html = document.documentElement;
-        const body = document.body;
-        const previousHtmlOverflow = html.style.overflow;
-        const previousBodyOverflow = body.style.overflow;
         const previousRestoration = window.history.scrollRestoration;
-
         window.history.scrollRestoration = "manual";
         window.scrollTo(0, 0);
-        html.style.overflow = "hidden";
-        body.style.overflow = "hidden";
 
+        const keepAtTop = () => {
+            if (window.scrollY > 0) window.scrollTo(0, 0);
+        };
+
+        window.addEventListener("scroll", keepAtTop, { passive: true });
         return () => {
-            html.style.overflow = previousHtmlOverflow;
-            body.style.overflow = previousBodyOverflow;
+            window.removeEventListener("scroll", keepAtTop);
             window.history.scrollRestoration = previousRestoration;
         };
     }, []);
@@ -57,7 +54,7 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
 
     return (
         <motion.section
-            className="fixed inset-0 z-60 touch-none overflow-hidden overscroll-none bg-maroon-dark text-center"
+            className="fixed inset-0 z-60 overflow-hidden bg-maroon-dark text-center"
             exit={{ opacity: 0 }}
             transition={{ duration: 1, ease }}
         >
@@ -105,7 +102,7 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
                     <button
                         type="button"
                         onClick={handleOpen}
-                        className="bg-gold-gradient mt-6 inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold tracking-[0.15em] text-maroon-dark uppercase shadow-[0_6px_20px_rgba(0,0,0,0.4)] transition text-shadow-none hover:brightness-110"
+                        className="bg-gold-gradient mt-6 inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold tracking-[0.15em] text-maroon-dark uppercase shadow-[0_6px_20px_rgba(0,0,0,0.4)] transition text-shadow-none hover:brightness-110 active:scale-95"
                     >
                         <MailOpen className="size-4" aria-hidden="true" />
                         {site.coverButtonLabel}
