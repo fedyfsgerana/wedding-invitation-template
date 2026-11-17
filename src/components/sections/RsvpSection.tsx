@@ -3,9 +3,8 @@
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { RsvpForm, type InvitedGuest, type PublicWish } from "@/components/sections/RsvpForm";
-import { GoldPanel } from "@/components/ui/Ornament";
+import { notch, NotchedPanel, OrnateTitle, ScrollFlourish } from "@/components/ui/Filigree";
 import { Reveal } from "@/components/ui/Reveal";
-import { SectionTitle } from "@/components/ui/SectionTitle";
 import type { Attendance } from "@/types";
 
 const attendanceLabels: Record<Attendance, string> = {
@@ -41,33 +40,43 @@ export function RsvpSection({ guest }: { guest: InvitedGuest | null }) {
 
     return (
         <section id="ucapan" className="px-4 py-20 sm:px-6 sm:py-24">
-            <SectionTitle
+            <OrnateTitle
                 title="RSVP"
-                icon={<Heart className="size-5 fill-current" aria-hidden="true" />}
+                icon={<Heart className="size-5 shrink-0 fill-current" aria-hidden="true" />}
                 subtitle="Mohon konfirmasi kehadiran Anda dan berikan doa restu untuk kami."
             />
-            <div className="mx-auto grid max-w-5xl items-start gap-6 md:grid-cols-2">
+            <div className="mx-auto grid max-w-5xl items-start gap-8 md:grid-cols-2">
                 <Reveal>
                     {guest ? (
                         <RsvpForm guest={guest} onSubmitted={(wish) => setWishes((current) => [wish, ...current])} />
                     ) : (
-                        <GoldPanel innerClassName="text-center">
+                        <NotchedPanel contentClassName="px-6 py-8 text-center">
                             <p className="text-gold-gradient font-script text-4xl">Mohon maaf</p>
                             <p className="mt-3 text-base leading-relaxed text-muted">
                                 Konfirmasi kehadiran hanya dapat dilakukan melalui link undangan pribadi yang kami kirimkan.
                             </p>
-                        </GoldPanel>
+                        </NotchedPanel>
                     )}
                 </Reveal>
 
                 <Reveal delay={0.1}>
-                    <GoldPanel>
-                        <p className="text-center font-serif text-xl font-bold tracking-[0.15em] text-gold uppercase">Wedding Wish</p>
-                        <div className="mt-4 grid grid-cols-4 gap-2">
+                    <NotchedPanel>
+                        <div className="flex items-center justify-center gap-2">
+                            <ScrollFlourish className="w-8 shrink-0 text-gold" />
+                            <p className="text-center font-serif text-xl font-bold tracking-[0.15em] text-gold uppercase">
+                                Wedding Wish
+                            </p>
+                            <ScrollFlourish className="w-8 shrink-0 -scale-x-100 text-gold" />
+                        </div>
+                        <div className="mt-5 grid grid-cols-4 gap-2">
                             {recap.map((item) => (
-                                <div key={item.label} className="rounded-sm border border-gold/40 py-2 text-center">
-                                    <p className="font-serif text-2xl font-semibold tabular-nums">{loading ? "–" : item.value}</p>
-                                    <p className="text-[10px] font-semibold tracking-wider text-gold uppercase">{item.label}</p>
+                                <div key={item.label} className="relative">
+                                    <span className="absolute inset-0 bg-gold/55" style={{ clipPath: notch(7) }} aria-hidden="true" />
+                                    <span className="absolute inset-px bg-maroon-dark" style={{ clipPath: notch(6.6) }} aria-hidden="true" />
+                                    <div className="relative py-2.5 text-center">
+                                        <p className="font-serif text-2xl font-semibold tabular-nums">{loading ? "–" : item.value}</p>
+                                        <p className="text-[10px] font-semibold tracking-wider text-gold uppercase">{item.label}</p>
+                                    </div>
                                 </div>
                             ))}
                         </div>
@@ -98,7 +107,7 @@ export function RsvpSection({ guest }: { guest: InvitedGuest | null }) {
                                 </li>
                             ))}
                         </ul>
-                    </GoldPanel>
+                    </NotchedPanel>
                 </Reveal>
             </div>
         </section>

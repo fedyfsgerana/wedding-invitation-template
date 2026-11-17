@@ -3,9 +3,8 @@
 import { Check, Copy, Gift } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/providers/ToastProvider";
-import { GoldPanel } from "@/components/ui/Ornament";
+import { notch, NotchedPanel, OrnateTitle } from "@/components/ui/Filigree";
 import { Reveal } from "@/components/ui/Reveal";
-import { SectionTitle } from "@/components/ui/SectionTitle";
 import { copyText } from "@/lib/clipboard";
 import { weddingData } from "@/lib/weddingData";
 
@@ -15,6 +14,8 @@ function formatAccountNumber(number: string) {
 
 const copyButtonClass =
     "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-gold/70 px-3.5 py-1.5 text-xs font-semibold text-gold transition hover:bg-gold hover:text-maroon-dark";
+
+const cardFill = "bg-linear-135 from-maroon-dark to-[#7a1d1d]";
 
 export function GiftSection() {
     const toast = useToast();
@@ -36,9 +37,9 @@ export function GiftSection() {
 
     return (
         <section id="amplop" className="px-4 py-20 sm:px-6 sm:py-24">
-            <SectionTitle
+            <OrnateTitle
                 title="Wedding Gift"
-                icon={<Gift className="size-5" aria-hidden="true" />}
+                icon={<Gift className="size-5 shrink-0" aria-hidden="true" />}
                 subtitle="Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika ingin memberikan tanda kasih, dapat melalui:"
             />
             <div className="mx-auto grid max-w-3xl gap-6 md:grid-cols-2">
@@ -47,8 +48,12 @@ export function GiftSection() {
                     const copied = copiedKey === key;
                     return (
                         <Reveal key={key} delay={index * 0.1}>
-                            <div className="aspect-[1.6] rounded-xl border-2 border-gold-dark bg-linear-135 from-maroon-dark to-[#7a1d1d] p-1.5 shadow-xl shadow-black/40">
-                                <div className="flex h-full flex-col justify-between rounded-lg border border-gold/40 p-5">
+                            <div className="relative aspect-[1.6] drop-shadow-[0_12px_18px_rgba(0,0,0,0.4)]">
+                                <span className="absolute inset-0 bg-gold-dark" style={{ clipPath: notch(18) }} aria-hidden="true" />
+                                <span className={`absolute inset-0.5 ${cardFill}`} style={{ clipPath: notch(17.2) }} aria-hidden="true" />
+                                <span className="absolute inset-2 bg-gold/40" style={{ clipPath: notch(13) }} aria-hidden="true" />
+                                <span className={`absolute inset-2.25 ${cardFill}`} style={{ clipPath: notch(12.6) }} aria-hidden="true" />
+                                <div className="relative flex h-full flex-col justify-between p-6">
                                     <div className="flex items-start justify-between">
                                         <span className="bg-gold-gradient h-8 w-11 rounded-md shadow-inner" aria-hidden="true" />
                                         <p className="font-serif text-2xl font-bold tracking-widest text-gold">{account.bank}</p>
@@ -80,7 +85,7 @@ export function GiftSection() {
 
                 {shippingAddress && (
                     <Reveal delay={accounts.length * 0.1} className="md:col-span-2">
-                        <GoldPanel innerClassName="text-center">
+                        <NotchedPanel contentClassName="px-6 py-8 text-center">
                             <Gift className="mx-auto size-7 text-gold" aria-hidden="true" />
                             <p className="text-gold-gradient mt-2 font-script text-4xl">Kirim Kado</p>
                             <p className="mt-3 text-lg font-semibold">{shippingAddress.recipient}</p>
@@ -103,7 +108,7 @@ export function GiftSection() {
                                 )}
                                 {copiedKey === "address" ? "Tersalin" : "Salin Alamat"}
                             </button>
-                        </GoldPanel>
+                        </NotchedPanel>
                     </Reveal>
                 )}
             </div>

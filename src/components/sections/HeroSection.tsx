@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { CalendarHeart, MapPin } from "lucide-react";
 import { useRef } from "react";
 import { ArchFrame } from "@/components/ui/ArchFrame";
+import { GoldPlate } from "@/components/ui/Filigree";
 import { Ornament, PucukRebungBorder, RumahGadang } from "@/components/ui/Ornament";
 import { Reveal } from "@/components/ui/Reveal";
 import { getCoupleTitle, getOrderedCouple } from "@/lib/couple";
@@ -60,10 +61,12 @@ export function HeroSection() {
                         href={googleCalendarUrl(firstEvent, getCoupleTitle(couple))}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-8 inline-flex items-center gap-2 rounded-full border border-gold px-6 py-2.5 text-sm font-semibold tracking-[0.15em] text-gold uppercase transition hover:bg-gold hover:text-maroon-dark"
+                        className="mt-8 inline-block transition hover:brightness-110"
                     >
-                        <CalendarHeart className="size-4" aria-hidden="true" />
-                        Save The Date
+                        <GoldPlate>
+                            <CalendarHeart className="size-4" aria-hidden="true" />
+                            Save The Date
+                        </GoldPlate>
                     </a>
                 </Reveal>
             </div>

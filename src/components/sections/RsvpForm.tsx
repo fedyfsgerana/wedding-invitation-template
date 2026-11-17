@@ -4,7 +4,8 @@ import { Send } from "lucide-react";
 import { useState, type SubmitEvent } from "react";
 import Confetti from "react-confetti";
 import { useToast } from "@/components/providers/ToastProvider";
-import { GoldPanel, Ornament } from "@/components/ui/Ornament";
+import { notch, NotchedPanel } from "@/components/ui/Filigree";
+import { Ornament } from "@/components/ui/Ornament";
 import { Select } from "@/components/ui/Select";
 import { MAX_WISH_LENGTH } from "@/lib/limits";
 import type { Attendance, Wish } from "@/types";
@@ -85,7 +86,7 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
 
     if (submitted) {
         return (
-            <GoldPanel innerClassName="text-center">
+            <NotchedPanel contentClassName="px-6 py-7 text-center">
                 {showConfetti && (
                     <Confetti
                         recycle={false}
@@ -100,12 +101,12 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                     <Ornament className="mx-auto mt-3 w-40 text-gold" />
                     <p className="mt-4 text-base leading-relaxed text-muted">Konfirmasi dan doa restu Anda sudah kami terima.</p>
                 </div>
-            </GoldPanel>
+            </NotchedPanel>
         );
     }
 
     return (
-        <GoldPanel>
+        <NotchedPanel>
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="text-center">
                     <p className="text-base leading-relaxed text-muted">Kehadiran Anda adalah sukacita bagi kami.</p>
@@ -188,12 +189,13 @@ export function RsvpForm({ guest, onSubmitted }: RsvpFormProps) {
                 <button
                     type="submit"
                     disabled={sending}
-                    className="bg-gold-gradient inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold tracking-[0.18em] text-maroon-dark uppercase shadow-lg shadow-black/40 transition hover:brightness-110 disabled:opacity-60"
+                    style={{ clipPath: notch(10) }}
+                    className="bg-gold-gradient inline-flex w-full items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold tracking-[0.18em] text-maroon-dark uppercase transition hover:brightness-110 disabled:opacity-60"
                 >
                     <Send className="size-4" aria-hidden="true" />
                     {sending ? "Mengirim..." : "Konfirmasi Kehadiran"}
                 </button>
             </form>
-        </GoldPanel>
+        </NotchedPanel>
     );
 }
