@@ -1,29 +1,51 @@
 import { getCoupleTitle } from "@/lib/couple";
-import { formatDate, guestLink } from "@/lib/format";
+import { formatDate, formatTimeRange, guestLink } from "@/lib/format";
 import { weddingData } from "@/lib/weddingData";
 
+function eventLines() {
+    const { events, site } = weddingData;
+    return events
+        .map((event) =>
+            [
+                `🗓️ *${event.title}*`,
+                formatDate(event.start, site.timezoneLabel),
+                `Pukul ${formatTimeRange(event.start, event.end, site.timezoneLabel)}`,
+                `📍 ${event.venue}`,
+            ].join("\n"),
+        )
+        .join("\n\n");
+}
+
 export function invitationMessage(guestName: string, slug: string) {
-    const { couple, events, site } = weddingData;
+    const { site, couple } = weddingData;
     const coupleTitle = getCoupleTitle(couple);
-    const firstEvent = events[0];
+    const opening = site.openingGreeting ?? "Assalamu'alaikum Warahmatullahi Wabarakatuh";
+    const closing = site.closingGreeting ?? "Wassalamu'alaikum Warahmatullahi Wabarakatuh";
 
     return [
-        "Kepada Yth.",
-        `Bapak/Ibu/Saudara/i *${guestName}*`,
+        opening,
         "",
-        "Tanpa mengurangi rasa hormat, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami:",
+        "Kepada Yth.",
+        "Bapak/Ibu/Saudara/i",
+        `*${guestName}*`,
+        "",
+        "Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara pernikahan kami:",
         "",
         `*${coupleTitle}*`,
-        firstEvent ? formatDate(firstEvent.start, site.timezoneLabel) : "",
         "",
-        "Informasi lengkap acara, konfirmasi kehadiran, dan ucapan dapat dibuka melalui undangan berikut:",
+        eventLines(),
+        "",
+        "Info lengkap acara, lokasi, dan konfirmasi kehadiran dapat dilihat melalui undangan digital berikut:",
         guestLink(slug),
         "",
-        "Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.",
+        "Merupakan suatu kebahagiaan dan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.",
         "",
-        "Terima kasih.",
+        "Mohon maaf, undangan ini hanya kami sampaikan melalui pesan ini.",
+        "",
+        closing,
+        "",
         "Kami yang berbahagia,",
-        coupleTitle,
+        `*${coupleTitle}*`,
     ].join("\n");
 }
 
