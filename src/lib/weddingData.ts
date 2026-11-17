@@ -35,8 +35,6 @@ export const weddingData: WeddingData = {
         coverButtonLabel: "Open Invitation",
         openingGreeting: "Assalamu'alaikum Warahmatullahi Wabarakatuh",
         closingGreeting: "Wassalamu'alaikum Warahmatullahi Wabarakatuh",
-        heroCaption:
-            "Dengan mengucapkan rasa syukur dan memohon ridho Allah SWT, kami bermaksud mengundang ke acara pernikahan kami.",
         heroLocation: "Villa Kuku Ameh Kubang Bungkuak, Kec. Situjuah Limo Nagari",
     },
     couple: {

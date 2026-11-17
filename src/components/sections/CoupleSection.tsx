@@ -1,23 +1,36 @@
 import { AtSign, Heart } from "lucide-react";
 import { ArchFrame } from "@/components/ui/ArchFrame";
+import { Ornament } from "@/components/ui/Ornament";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { getOrderedCouple } from "@/lib/couple";
 import { weddingData } from "@/lib/weddingData";
 import type { Person } from "@/types";
 
-function PersonColumn({ person, role, delay }: { person: Person; role: string; delay: number }) {
+function PersonSlide({ person, role }: { person: Person; role: string }) {
     return (
-        <div className="flex flex-col items-center text-center">
-            <ArchFrame src={person.photo} alt={person.fullName} sizes="14rem" delay={delay} className="w-32 sm:w-48" />
-            <Reveal delay={delay + 0.2} className="flex flex-col items-center">
-                <p className="mt-5 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.25em] text-gold uppercase sm:text-xs">
-                    <Heart className="size-3.5 fill-current" aria-hidden="true" />
+        <div className="flex min-h-svh flex-col items-center justify-center px-6 py-16 text-center">
+            <Reveal>
+                <p className="flex items-center justify-center gap-2 text-sm font-semibold tracking-[0.35em] text-gold uppercase">
+                    <Heart className="size-4 fill-current" aria-hidden="true" />
                     {role}
+                    <Heart className="size-4 fill-current" aria-hidden="true" />
                 </p>
-                <p className="text-gold-gradient mt-1 font-script text-4xl leading-tight sm:text-5xl">{person.nickname}</p>
-                <h3 className="mt-1 font-serif text-base leading-snug font-semibold sm:text-xl">{person.fullName}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
+            </Reveal>
+
+            <ArchFrame
+                src={person.photo}
+                alt={person.fullName}
+                sizes="(min-width: 640px) 22rem, 80vw"
+                flourish
+                className="mt-10 w-72 sm:w-88"
+            />
+
+            <Reveal delay={0.2} className="mt-10 flex flex-col items-center">
+                <p className="text-gold-gradient font-script text-7xl leading-tight sm:text-8xl">{person.nickname}</p>
+                <h3 className="mt-2 font-serif text-2xl leading-snug font-semibold sm:text-3xl">{person.fullName}</h3>
+                <Ornament className="mt-4 w-44 text-gold" />
+                <p className="mt-4 text-lg leading-relaxed text-muted">
                     {person.childOrder}
                     <br />
                     <span className="text-foreground">{person.father}</span>
@@ -29,10 +42,10 @@ function PersonColumn({ person, role, delay }: { person: Person; role: string; d
                         href={`https://instagram.com/${person.instagram}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-4 inline-flex max-w-full items-center gap-1 rounded-full border border-gold/70 px-3 py-1 text-xs text-gold transition hover:bg-gold hover:text-maroon-dark sm:text-sm"
+                        className="mt-6 inline-flex items-center gap-1.5 rounded-full border border-gold/70 px-5 py-2 text-base text-gold transition hover:bg-gold hover:text-maroon-dark"
                     >
-                        <AtSign className="size-3.5 shrink-0" aria-hidden="true" />
-                        <span className="truncate">{person.instagram}</span>
+                        <AtSign className="size-4" aria-hidden="true" />
+                        {person.instagram}
                     </a>
                 )}
             </Reveal>
@@ -46,23 +59,19 @@ export function CoupleSection() {
     const roleOf = (person: Person) => (person === couple.groom ? "Mempelai Pria" : "Mempelai Wanita");
 
     return (
-        <section id="mempelai" className="px-4 py-20 sm:px-6 sm:py-24">
+        <section id="mempelai" className="pt-20">
             <SectionTitle
                 title="Mempelai"
                 icon={<Heart className="size-5 fill-current" aria-hidden="true" />}
                 subtitle="Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami."
             />
-            <div className="mx-auto grid max-w-3xl grid-cols-[1fr_auto_1fr] gap-3 sm:gap-8">
-                <PersonColumn person={first} role={roleOf(first)} delay={0} />
-                <div className="flex flex-col items-center py-6" aria-hidden="true">
-                    <span className="w-px flex-1 bg-linear-to-b from-transparent via-gold/70 to-gold/70" />
-                    <span className="my-3 flex size-9 items-center justify-center rounded-full border border-gold/70 text-gold">
-                        <Heart className="size-4 fill-current" />
-                    </span>
-                    <span className="w-px flex-1 bg-linear-to-b from-gold/70 via-gold/70 to-transparent" />
-                </div>
-                <PersonColumn person={second} role={roleOf(second)} delay={0.15} />
-            </div>
+            <PersonSlide person={first} role={roleOf(first)} />
+            <Reveal className="flex justify-center" aria-hidden="true">
+                <span className="flex size-14 items-center justify-center rounded-full border border-gold/70 text-gold">
+                    <Heart className="size-6 fill-current" />
+                </span>
+            </Reveal>
+            <PersonSlide person={second} role={roleOf(second)} />
         </section>
     );
 }
