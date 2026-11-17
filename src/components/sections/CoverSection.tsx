@@ -8,7 +8,7 @@ import { getOrderedCouple } from "@/lib/couple";
 import { weddingData } from "@/lib/weddingData";
 
 type CoverSectionProps = {
-    guestName: string;
+    guestName: string | null;
     onOpen: () => void;
 };
 
@@ -20,6 +20,7 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
     const { site, couple } = weddingData;
     const [first, second] = getOrderedCouple(couple);
     const reduceMotion = useReducedMotion();
+    const displayName = guestName?.trim() || "Tamu Undangan";
 
     useEffect(() => {
         const html = document.documentElement;
@@ -99,7 +100,7 @@ export function CoverSection({ guestName, onOpen }: CoverSectionProps) {
 
                 <motion.div className={`w-full max-w-sm ${textShadow}`} {...rise(0.7)}>
                     <p className="text-sm text-[#f8eedb]">Kepada Yth. Bapak/Ibu/Saudara/i</p>
-                    <p className="mt-1 line-clamp-2 font-serif text-2xl leading-snug font-bold text-white">{guestName}</p>
+                    <p className="mt-1 line-clamp-2 font-serif text-2xl leading-snug font-bold text-white">{displayName}</p>
                     <p className="mt-1 text-xs text-[#f8eedb]/90">*Mohon maaf apabila ada kesalahan penulisan nama/gelar</p>
                     <button
                         type="button"
