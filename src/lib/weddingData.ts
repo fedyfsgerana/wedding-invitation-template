@@ -20,6 +20,11 @@ const kediamanMempelaiPria = {
     mapEmbedUrl: "https://maps.google.com/maps?q=-0.2435497,100.7419426&z=15&output=embed",
 };
 
+export const musicCredit: { title: string; artist: string } | null = {
+    title: "Tentang Dia",
+    artist: "Melly Goeslaw feat. Evan Sanders",
+};
+
 export const weddingData: WeddingData = {
     site: {
         title: "Putra & Nova Wedding",

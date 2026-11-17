@@ -12,6 +12,7 @@ type ArchFrameProps = {
     className?: string;
     aspectClassName?: string;
     preload?: boolean;
+    eager?: boolean;
     flourish?: boolean;
     crown?: boolean;
     below?: ReactNode;
@@ -110,6 +111,7 @@ export function ArchFrame({
     className,
     aspectClassName = "aspect-3/4",
     preload = false,
+    eager = false,
     flourish = false,
     crown = true,
     below,
@@ -167,6 +169,7 @@ export function ArchFrame({
                                     fill
                                     sizes={sizes}
                                     preload={preload}
+                                    loading={eager ? "eager" : undefined}
                                     className="object-cover transition duration-700 ease-out group-hover:scale-105"
                                 />
                             </motion.div>

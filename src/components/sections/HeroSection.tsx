@@ -3,9 +3,10 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { CalendarHeart, MapPin } from "lucide-react";
 import { useRef } from "react";
+import { PageFrame } from "@/components/layout/PageFrame";
 import { ArchFrame } from "@/components/ui/ArchFrame";
 import { GoldPlate } from "@/components/ui/Filigree";
-import { Ornament, PucukRebungBorder, RumahGadang } from "@/components/ui/Ornament";
+import { Ornament, RumahGadang } from "@/components/ui/Ornament";
 import { Reveal } from "@/components/ui/Reveal";
 import { getCoupleTitle, getOrderedCouple } from "@/lib/couple";
 import { formatDate, googleCalendarUrl } from "@/lib/format";
@@ -22,9 +23,9 @@ export function HeroSection() {
 
     return (
         <section ref={sectionRef} id="beranda" className="relative overflow-hidden text-center">
-            <PucukRebungBorder />
+            <PageFrame />
 
-            <div className="px-6 pt-14 pb-20">
+            <div className="px-8 pt-20 pb-20">
                 <Reveal>
                     {site.openingGreeting && <p className="font-serif text-lg text-muted italic">{site.openingGreeting}</p>}
                     <p className="mt-6 text-xs tracking-[0.4em] text-gold uppercase">The Wedding of</p>
@@ -39,6 +40,7 @@ export function HeroSection() {
                         src={site.heroImage ?? site.coverImage}
                         alt={`${first.nickname} dan ${second.nickname}`}
                         sizes="20rem"
+                        eager
                         flourish
                         aspectClassName="aspect-4/5"
                         below={<RumahGadang className="w-28 text-gold" />}

@@ -6,7 +6,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
 import { ArchFrame } from "@/components/ui/ArchFrame";
 import { OrnateTitle } from "@/components/ui/Filigree";
-import { PucukRebungBorder } from "@/components/ui/Ornament";
 import { weddingData } from "@/lib/weddingData";
 
 const controlClass =
@@ -54,31 +53,27 @@ export function GallerySection() {
     };
 
     return (
-        <section id="galeri" className="bg-maroon-dark/25">
-            <PucukRebungBorder />
-            <div className="px-4 py-16 sm:px-6 sm:py-20">
-                <OrnateTitle title="Gallery" />
-                <ul className="mx-auto grid max-w-3xl grid-cols-2 gap-x-6 gap-y-10 pb-10 sm:grid-cols-3 sm:gap-x-8">
-                    {gallery.map((image, index) => (
-                        <li key={image.src} className="even:translate-y-8 sm:even:translate-y-0 sm:nth-[3n+2]:translate-y-10">
-                            <button
-                                type="button"
-                                onClick={() => setActiveIndex(index)}
-                                aria-label={`Buka ${image.alt}`}
-                                className="block w-full transition duration-500 hover:-translate-y-1.5"
-                            >
-                                <ArchFrame
-                                    src={image.src}
-                                    alt={image.alt}
-                                    sizes="(min-width: 640px) 15rem, 45vw"
-                                    delay={(index % 3) * 0.12}
-                                />
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            </div>
-            <PucukRebungBorder flip />
+        <section id="galeri" className="px-6 py-20 sm:px-8 sm:py-24">
+            <OrnateTitle title="Gallery" />
+            <ul className="mx-auto grid max-w-3xl grid-cols-2 gap-x-6 gap-y-10 pb-10 sm:grid-cols-3 sm:gap-x-8">
+                {gallery.map((image, index) => (
+                    <li key={image.src} className="even:translate-y-8 sm:even:translate-y-0 sm:nth-[3n+2]:translate-y-10">
+                        <button
+                            type="button"
+                            onClick={() => setActiveIndex(index)}
+                            aria-label={`Buka ${image.alt}`}
+                            className="block w-full transition duration-500 hover:-translate-y-1.5"
+                        >
+                            <ArchFrame
+                                src={image.src}
+                                alt={image.alt}
+                                sizes="(min-width: 640px) 15rem, 45vw"
+                                delay={(index % 3) * 0.12}
+                            />
+                        </button>
+                    </li>
+                ))}
+            </ul>
 
             <AnimatePresence>
                 {activeImage && activeIndex !== null && (

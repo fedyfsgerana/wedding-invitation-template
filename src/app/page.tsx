@@ -34,8 +34,11 @@ async function Invitation({ searchParams }: { searchParams: SearchParams }) {
 
 export default function HomePage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<LoadingScreen />}>
-      <Invitation searchParams={searchParams} />
-    </Suspense>
+    <>
+      <LoadingScreen />
+      <Suspense fallback={<div className="min-h-svh bg-background" aria-hidden="true" />}>
+        <Invitation searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }

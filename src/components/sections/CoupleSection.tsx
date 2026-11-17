@@ -9,9 +9,9 @@ import type { Person } from "@/types";
 
 function PersonSlide({ person, role }: { person: Person; role: string }) {
     return (
-        <div className="relative flex min-h-svh flex-col items-center justify-center px-10 py-16 text-center">
-            <SideVine className="pointer-events-none absolute top-[18%] left-1 h-64 w-7 text-gold/70" />
-            <SideVine className="pointer-events-none absolute top-[18%] right-1 h-64 w-7 -scale-x-100 text-gold/70" />
+        <div className="relative flex min-h-svh flex-col items-center justify-center px-12 py-16 text-center">
+            <SideVine className="pointer-events-none absolute top-[18%] left-4 h-64 w-6 text-gold/60 sm:left-8" />
+            <SideVine className="pointer-events-none absolute top-[18%] right-4 h-64 w-6 -scale-x-100 text-gold/60 sm:right-8" />
 
             <Reveal>
                 <p className="flex items-center justify-center gap-2 text-sm font-semibold tracking-[0.35em] text-gold uppercase">
@@ -24,9 +24,9 @@ function PersonSlide({ person, role }: { person: Person; role: string }) {
             <ArchFrame
                 src={person.photo}
                 alt={person.fullName}
-                sizes="(min-width: 640px) 22rem, 75vw"
+                sizes="(min-width: 640px) 22rem, 70vw"
                 flourish
-                className="mt-10 w-64 sm:w-80"
+                className="mt-10 w-60 sm:w-80"
             />
 
             <Reveal delay={0.2} className="mt-10 flex flex-col items-center">
