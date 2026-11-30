@@ -22,43 +22,49 @@ import type { InvitedGuest } from "@/components/sections/RsvpForm";
 import { RsvpSection } from "@/components/sections/RsvpSection";
 
 export function InvitationShell({ guest }: { guest: InvitedGuest | null }) {
-    const [opened, setOpened] = useState(false);
-    const { play } = useAudio();
+  const [opened, setOpened] = useState(false);
+  const { play } = useAudio();
 
-    function handleOpen() {
-        window.scrollTo({ top: 0 });
-        setOpened(true);
-        play();
-    }
+  function handleOpen() {
+    window.scrollTo({ top: 0 });
+    setOpened(true);
+    play();
+  }
 
-    return (
+  return (
+    <>
+      <AnimatePresence>
+        {!opened && (
+          <CoverSection
+            key="cover"
+            guestName={guest?.name ?? null}
+            onOpen={handleOpen}
+          />
+        )}
+      </AnimatePresence>
+
+      <main className="overflow-x-hidden">
+        <HeroSection />
+        <QuoteSection />
+        <CoupleSection />
+        <EventsSection />
+        <AgendaSection />
+        <CountdownSection />
+        <GallerySection />
+        <GiftSection />
+        <LoveStorySection />
+        <RsvpSection guest={guest} />
+        <ClosingSection />
+      </main>
+
+      {opened && (
         <>
-            <AnimatePresence>
-                {!opened && <CoverSection key="cover" guestName={guest?.name ?? null} onOpen={handleOpen} />}
-            </AnimatePresence>
-
-            <main className="overflow-x-hidden">
-                <HeroSection />
-                <QuoteSection />
-                <CoupleSection />
-                <EventsSection />
-                <AgendaSection />
-                <CountdownSection />
-                <GallerySection />
-                <LoveStorySection />
-                <RsvpSection guest={guest} />
-                <GiftSection />
-                <ClosingSection />
-            </main>
-
-            {opened && (
-                <>
-                    <ScrollProgress />
-                    <FloatingControls />
-                    <BackToTop />
-                    <Navbar />
-                </>
-            )}
+          <ScrollProgress />
+          <FloatingControls />
+          <BackToTop />
+          <Navbar />
         </>
-    );
+      )}
+    </>
+  );
 }
