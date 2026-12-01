@@ -20,7 +20,7 @@ function PersonCard({ person, role }: { person: Person; role: string }) {
       >
         <div className="flex items-center justify-center gap-2">
           <ScrollFlourish className="w-8 shrink-0 text-gold" />
-          <h3 className="font-serif text-xl font-bold tracking-[0.15em] text-gold uppercase sm:text-2xl">
+          <h3 className="font-serif text-lg font-bold tracking-widest whitespace-nowrap text-gold uppercase sm:text-2xl sm:tracking-[0.15em]">
             {role}
           </h3>
           <ScrollFlourish className="w-8 shrink-0 -scale-x-100 text-gold" />
