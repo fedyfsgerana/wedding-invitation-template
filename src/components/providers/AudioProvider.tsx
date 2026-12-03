@@ -82,15 +82,6 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     wantsPlayRef.current = true;
     clearTimeout(pauseTimerRef.current);
 
-    const { musicStartSeconds = 0 } = weddingData.site;
-    if (
-      musicStartSeconds > 0 &&
-      audio.readyState >= 1 &&
-      audio.currentTime < musicStartSeconds
-    ) {
-      audio.currentTime = musicStartSeconds;
-    }
-
     ensureGain();
     void contextRef.current?.resume();
     if (audio.paused) setLevel(0, 0);
@@ -117,7 +108,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   }, [setLevel]);
 
   useEffect(() => {
-    const { music, musicStartSeconds = 0 } = weddingData.site;
+    const { music } = weddingData.site;
     const audio = new Audio(music);
     audio.loop = false;
     audio.preload = "auto";
@@ -126,20 +117,14 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     const handlePause = () => {
       if (!wantsPlayRef.current) setIsPlaying(false);
     };
-    const applyStartTime = () => {
-      if (musicStartSeconds > 0 && audio.currentTime < musicStartSeconds) {
-        audio.currentTime = musicStartSeconds;
-      }
-    };
     const handleEnded = () => {
-      audio.currentTime = musicStartSeconds;
+      audio.currentTime = 0;
       if (wantsPlayRef.current) startPlayback();
     };
 
     audio.addEventListener("play", handlePlay);
     audio.addEventListener("pause", handlePause);
     audio.addEventListener("ended", handleEnded);
-    audio.addEventListener("loadedmetadata", applyStartTime, { once: true });
     audioRef.current = audio;
 
     return () => {
@@ -149,7 +134,6 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       audio.removeEventListener("play", handlePlay);
       audio.removeEventListener("pause", handlePause);
       audio.removeEventListener("ended", handleEnded);
-      audio.removeEventListener("loadedmetadata", applyStartTime);
       void contextRef.current?.close();
       contextRef.current = null;
       gainRef.current = null;
