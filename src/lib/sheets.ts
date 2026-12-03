@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { google, type sheets_v4 } from "googleapis";
-import type { Attendance, Guest, Wish } from "@/types";
+import type { Attendance, Guest, Wish, WishStatus } from "@/types";
 
 const guestsSheet = process.env.GOOGLE_GUESTS_SHEET || "Guests";
 const wishesSheet = process.env.GOOGLE_WISHES_SHEET || "Wishes";
@@ -96,12 +96,23 @@ function createCache<T>(label: string, load: () => Promise<T>) {
     return pending;
   }
 
+  async function refresh(): Promise<T> {
+    generation += 1;
+    const startedAt = generation;
+    const loaded = await load();
+    if (startedAt === generation) {
+      value = loaded;
+      expiresAt = Date.now() + cacheTtlMs;
+    }
+    return loaded;
+  }
+
   function update(change: (current: T) => T) {
     generation += 1;
     if (value !== undefined) value = change(value);
   }
 
-  return { read, update };
+  return { read, refresh, update };
 }
 
 function getSpreadsheetId() {
@@ -128,7 +139,7 @@ async function readRows(sheet: string) {
   const response = await withRetry(`baca ${sheet}`, () =>
     getClient().spreadsheets.values.get({
       spreadsheetId: getSpreadsheetId(),
-      range: `${sheet}!A2:F`,
+      range: `${sheet}!A2:G`,
     }),
   );
   return (response.data.values ?? []) as string[][];
@@ -173,18 +184,22 @@ async function flushAppends(sheet: string, queue: AppendQueue) {
   queue.flushing = true;
   queue.lastSentAt = Date.now();
   try {
-    await withRetry(
+    const response = await withRetry(
       `tulis ${sheet}`,
       () =>
         getClient().spreadsheets.values.append({
           spreadsheetId: getSpreadsheetId(),
-          range: `${sheet}!A:F`,
+          range: `${sheet}!A:G`,
           valueInputOption: "RAW",
           insertDataOption: "INSERT_ROWS",
           requestBody: { values: batch.map((item) => item.row) },
         }),
       quotaStatuses,
     );
+    const written = response.data.updates?.updatedRows ?? 0;
+    if (written < batch.length) {
+      throw new Error(`Hanya ${written} dari ${batch.length} baris tertulis`);
+    }
     batch.forEach((item) => item.resolve());
   } catch (error) {
     batch.forEach((item) => item.reject(error));
@@ -273,6 +288,7 @@ function toWish(row: string[]): Wish {
     attendance,
     guestCount: Math.max(0, Number(row[4]) || 0),
     timestamp: row[5] ?? "",
+    guestId: row[6] ?? "",
   };
 }
 
@@ -366,22 +382,87 @@ export function getWishes() {
   return wishesCache.read();
 }
 
-export class DuplicateWishError extends Error {
-  constructor() {
-    super("Konfirmasi dari tamu ini sedang diproses");
+export class WishLimitError extends Error {
+  readonly limit: number;
+
+  constructor(limit: number) {
+    super(`Kuota ucapan ${limit} sudah terpakai`);
+    this.limit = limit;
   }
 }
 
-const pendingWishNames = new Set<string>();
+export class WishGuestCountError extends Error {
+  readonly min: number;
+  readonly max: number;
 
-export async function addWish(input: Omit<Wish, "id" | "timestamp">) {
-  if (pendingWishNames.has(input.name)) throw new DuplicateWishError();
-  pendingWishNames.add(input.name);
+  constructor(min: number, max: number) {
+    super("Jumlah tamu di luar batas");
+    this.min = min;
+    this.max = max;
+  }
+}
+
+export type WishInput = {
+  message: string;
+  attendance: Attendance;
+  guestCount: number;
+};
+
+function belongsToGuest(wish: Wish, guest: Guest) {
+  return wish.guestId ? wish.guestId === guest.id : wish.name === guest.name;
+}
+
+function buildWishStatus(guest: Guest, wishes: Wish[]): WishStatus {
+  const own = wishes.filter((wish) => belongsToGuest(wish, guest));
+  const guestsUsed = own.reduce((total, wish) => total + wish.guestCount, 0);
+  return {
+    limit: guest.quota,
+    sent: own.length,
+    guestsUsed,
+    guestsRemaining: Math.max(0, guest.quota - guestsUsed),
+  };
+}
+
+export async function getGuestWishStatus(guest: Guest) {
+  return buildWishStatus(guest, await getWishes());
+}
+
+const guestLocks = new Map<string, Promise<unknown>>();
+
+async function withGuestLock<T>(key: string, task: () => Promise<T>) {
+  const previous = guestLocks.get(key) ?? Promise.resolve();
+  const run = previous.catch(() => undefined).then(task);
+  const tail = run.catch(() => undefined);
+  guestLocks.set(key, tail);
   try {
+    return await run;
+  } finally {
+    if (guestLocks.get(key) === tail) guestLocks.delete(key);
+  }
+}
+
+export function addWish(guest: Guest, input: WishInput) {
+  return withGuestLock(guest.id, async () => {
+    const wishes = await wishesCache.refresh();
+    const status = buildWishStatus(guest, wishes);
+    if (status.sent >= guest.quota) throw new WishLimitError(guest.quota);
+
+    const absent = input.attendance === "tidak_hadir";
+    const min = absent || status.guestsUsed > 0 ? 0 : 1;
+    const max = absent ? 0 : status.guestsRemaining;
+    const count = absent ? 0 : input.guestCount;
+    if (!Number.isInteger(count) || count < min || count > max) {
+      throw new WishGuestCountError(min, max);
+    }
+
     const wish: Wish = {
-      ...input,
       id: randomUUID(),
+      name: guest.name,
+      message: input.message,
+      attendance: input.attendance,
+      guestCount: count,
       timestamp: new Date().toISOString(),
+      guestId: guest.id,
     };
     await appendRow(wishesSheet, [
       wish.id,
@@ -390,12 +471,11 @@ export async function addWish(input: Omit<Wish, "id" | "timestamp">) {
       wish.attendance,
       wish.guestCount,
       wish.timestamp,
+      guest.id,
     ]);
     wishesCache.update((current) => [wish, ...current]);
-    return wish;
-  } finally {
-    pendingWishNames.delete(input.name);
-  }
+    return { wish, status: buildWishStatus(guest, [wish, ...wishes]) };
+  });
 }
 
 export async function deleteWish(id: string) {

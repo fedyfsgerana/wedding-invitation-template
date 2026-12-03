@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { RsvpForm, type InvitedGuest, type PublicWish } from "@/components/sections/RsvpForm";
 import { notch, NotchedPanel, OrnateTitle, ScrollFlourish } from "@/components/ui/Filigree";
 import { Reveal } from "@/components/ui/Reveal";
-import type { Attendance } from "@/types";
+import type { Attendance, WishStatus } from "@/types";
 
 const attendanceLabels: Record<Attendance, string> = {
     hadir: "Hadir",
@@ -17,19 +17,25 @@ const timeFormatter = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", ti
 
 export function RsvpSection({ guest }: { guest: InvitedGuest | null }) {
     const [wishes, setWishes] = useState<PublicWish[]>([]);
+    const [status, setStatus] = useState<WishStatus | null>(null);
     const [loading, setLoading] = useState(true);
+    const slug = guest?.slug;
 
     useEffect(() => {
         const controller = new AbortController();
-        fetch("/api/wishes", { signal: controller.signal })
+        const url = slug ? `/api/wishes?slug=${encodeURIComponent(slug)}` : "/api/wishes";
+        fetch(url, { signal: controller.signal })
             .then((response) => (response.ok ? response.json() : { wishes: [] }))
-            .then((data: { wishes?: PublicWish[] }) => setWishes(data.wishes ?? []))
+            .then((data: { wishes?: PublicWish[]; status?: WishStatus | null }) => {
+                setWishes(data.wishes ?? []);
+                setStatus(data.status ?? null);
+            })
             .catch(() => undefined)
             .finally(() => {
                 if (!controller.signal.aborted) setLoading(false);
             });
         return () => controller.abort();
-    }, []);
+    }, [slug]);
 
     const recap = [
         { label: "Hadir", value: wishes.filter((wish) => wish.attendance === "hadir").length },
@@ -48,7 +54,14 @@ export function RsvpSection({ guest }: { guest: InvitedGuest | null }) {
             <div className="mx-auto grid max-w-5xl items-start gap-8 md:grid-cols-2">
                 <Reveal>
                     {guest ? (
-                        <RsvpForm guest={guest} onSubmitted={(wish) => setWishes((current) => [wish, ...current])} />
+                        <RsvpForm
+                            guest={guest}
+                            status={status}
+                            onSubmitted={(wish, nextStatus) => {
+                                setWishes((current) => [wish, ...current]);
+                                setStatus(nextStatus);
+                            }}
+                        />
                     ) : (
                         <NotchedPanel contentClassName="px-6 py-8 text-center">
                             <p className="text-gold-gradient font-script text-4xl">Mohon maaf</p>

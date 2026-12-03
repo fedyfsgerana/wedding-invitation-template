@@ -109,4 +109,12 @@ export type Wish = {
   attendance: Attendance;
   guestCount: number;
   timestamp: string;
+  guestId?: string;
+};
+
+export type WishStatus = {
+  limit: number;
+  sent: number;
+  guestsUsed: number;
+  guestsRemaining: number;
 };

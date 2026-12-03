@@ -3,9 +3,11 @@ import { MAX_WISH_LENGTH } from "@/lib/limits";
 import { getClientIp, rateLimit, rateLimits } from "@/lib/rateLimit";
 import {
   addWish,
-  DuplicateWishError,
   findGuestBySlug,
+  getGuestWishStatus,
   getWishes,
+  WishGuestCountError,
+  WishLimitError,
 } from "@/lib/sheets";
 import type { Attendance, Wish } from "@/types";
 
@@ -19,10 +21,13 @@ function toPublicWish({ id, name, message, attendance, timestamp }: Wish) {
   return { id, name, message, attendance, timestamp };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const wishes = await getWishes();
-    return NextResponse.json({ wishes: wishes.map(toPublicWish) });
+    const slug = request.nextUrl.searchParams.get("slug");
+    const guest = slug ? await findGuestBySlug(slug) : null;
+    const status = guest ? await getGuestWishStatus(guest) : null;
+    return NextResponse.json({ wishes: wishes.map(toPublicWish), status });
   } catch {
     return errorResponse("Gagal memuat ucapan", 500);
   }
@@ -61,30 +66,31 @@ export async function POST(request: NextRequest) {
     const guest = await findGuestBySlug(slug);
     if (!guest) return errorResponse("Nama tamu tidak terdaftar", 403);
 
-    const wishes = await getWishes();
-    if (wishes.some((wish) => wish.name === guest.name)) {
-      return errorResponse("Anda sudah mengirim konfirmasi", 409);
-    }
-
     const status = attendance as Attendance;
     const count = status === "tidak_hadir" ? 0 : Math.floor(Number(guestCount));
-    if (
-      status !== "tidak_hadir" &&
-      (!Number.isFinite(count) || count < 1 || count > guest.quota)
-    ) {
-      return errorResponse(`Jumlah tamu 1 sampai ${guest.quota} orang`, 400);
-    }
-
-    const wish = await addWish({
-      name: guest.name,
+    const result = await addWish(guest, {
       message: message.trim(),
       attendance: status,
       guestCount: count,
     });
-    return NextResponse.json({ wish: toPublicWish(wish) }, { status: 201 });
+    return NextResponse.json(
+      { wish: toPublicWish(result.wish), status: result.status },
+      { status: 201 },
+    );
   } catch (error) {
-    if (error instanceof DuplicateWishError)
-      return errorResponse("Anda sudah mengirim konfirmasi", 409);
+    if (error instanceof WishLimitError)
+      return errorResponse(
+        `Kuota ucapan undangan ini (${error.limit}) sudah terpakai`,
+        409,
+      );
+    if (error instanceof WishGuestCountError) {
+      return errorResponse(
+        error.max === 0
+          ? "Jumlah tamu sudah terpakai semua, kirim sebagai ucapan saja"
+          : `Jumlah tamu ${error.min} sampai ${error.max} orang`,
+        400,
+      );
+    }
     return errorResponse("Gagal mengirim ucapan", 500);
   }
 }
